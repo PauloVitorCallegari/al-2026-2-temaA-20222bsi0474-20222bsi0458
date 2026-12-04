@@ -30,6 +30,18 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 3 — Núcleo matemático: blocos A e B de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 1–3 / `src/markov.py` (blocos A e B) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "negocio é o seguinte, nos estamos na pasta do meu repositorio do meu trabalho de Algebra Linear, na minha pasta downloads, tem o pdf Trabalho A Dengue que é as especificacoes do trabalhos, e nas imagens em anexo tem o contexto do nosso trabalho, a principio eu quero comecar implementando os markov, pra gente comecar, quero que voce me diz do que se trata os markov e como vamos implmentar eles"
+  > (Anexos: capturas da estrutura de repositório planejada no Registro 2.) Em seguida: "sim" (aceitando começar pelos blocos A e B com os testes da Tabela 1).
+- **Resumo da resposta:** Explicação de cadeias de Markov aplicadas aos níveis de alerta e plano de `src/markov.py` em blocos (A: estimação; B: estacionária; C: espectro/potências; D: primeira passagem; E: absorvente; F: previsão e testes). Código gerado: calendário epidemiológico (SE 53 pela regra da semana que contém 4 de janeiro), `contar_transicoes` (sem atravessar lacunas, rejeita duplicatas), `estimar_P` (MLE e Laplace), `erro_padrao`, `eh_estocastica`, `frequencia_empirica`, `evoluir`, π por sistema linear, por método das potências explícito e por autovetor à esquerda, `menor_k_primitiva` e `limite_wielandt`; 26 testes pytest.
+- **Decisão e verificação:** `[Preencher pela dupla: aceito / modificado]`. Verificado por `pytest` (26 testes passando: Tabela 1 — π, e1P⁴, ‖e1P²⁰−π‖₁, menor k = 2 — com erro < 10⁻⁶; concordância dos 3 métodos < 10⁻¹⁰; série manual com lacuna e SE 53). Regra do calendário conferida contra a coluna `data_iniSE` das 574 semanas de Serra.
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
