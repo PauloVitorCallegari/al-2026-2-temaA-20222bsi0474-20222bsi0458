@@ -30,6 +30,29 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 3 — Núcleo matemático: blocos A e B de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 1–3 / `src/markov.py` (blocos A e B) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "negocio é o seguinte, nos estamos na pasta do meu repositorio do meu trabalho de Algebra Linear, na minha pasta downloads, tem o pdf Trabalho A Dengue que é as especificacoes do trabalhos, e nas imagens em anexo tem o contexto do nosso trabalho, a principio eu quero comecar implementando os markov, pra gente comecar, quero que voce me diz do que se trata os markov e como vamos implmentar eles"
+  > (Anexos: capturas da estrutura de repositório planejada no Registro 2.) Em seguida: "sim" (aceitando começar pelos blocos A e B com os testes da Tabela 1).
+- **Resumo da resposta:** Explicação de cadeias de Markov aplicadas aos níveis de alerta e plano de `src/markov.py` em blocos (A: estimação; B: estacionária; C: espectro/potências; D: primeira passagem; E: absorvente; F: previsão e testes). Código gerado: calendário epidemiológico (SE 53 pela regra da semana que contém 4 de janeiro), `contar_transicoes` (sem atravessar lacunas, rejeita duplicatas), `estimar_P` (MLE e Laplace), `erro_padrao`, `eh_estocastica`, `frequencia_empirica`, `evoluir`, π por sistema linear, por método das potências explícito e por autovetor à esquerda, `menor_k_primitiva` e `limite_wielandt`; 26 testes pytest.
+- **Decisão e verificação:** `[Preencher pela dupla: aceito / modificado]`. Verificado por `pytest` (26 testes passando: Tabela 1 — π, e1P⁴, ‖e1P²⁰−π‖₁, menor k = 2 — com erro < 10⁻⁶; concordância dos 3 métodos < 10⁻¹⁰; série manual com lacuna e SE 53). Regra do calendário conferida contra a coluna `data_iniSE` das 574 semanas de Serra.
+
+---
+
+## Registro 4 — Núcleo matemático: blocos C a F de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 4–8 / `src/markov.py` (blocos C, D, E e F) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "faz o seguinte entao, pode seguir as fases nesse mesmo Pr e depois me mande aqui no chat um nome e desc para PR"
+- **Resumo da resposta:** Código gerado: `segmentos` (trechos sem lacuna); bloco C — `espectro`, `modulo_lambda2`, `meia_vida`, `potencia_quadrados` (quadrados sucessivos explícitos), `diagonalizar` (com κ₁(V)), `potencia_diagonal`, `curvas_convergencia`; bloco D — `permanencia_media`, `pmf_geometrica`, `corridas_completas` (exclui corridas censuradas), M por 4 sistemas 3×3 e pela matriz fundamental Z, `primeira_passagem_empirica`; bloco E — `absorvente` (N, t, Var, B), `neumann`, `episodios` (amarelo vindo do verde até 1 ou 4), `ic_wilson`; bloco F — `pares_horizonte`, `prever`, `brier`, `log_score` (piso 10⁻⁶), G² explícito e por `scipy.stats.chi2_contingency`, cadeia de 2ª ordem em 16 estados (contagem, estimação com linha de 1ª ordem para pares não observados, verificação de estrutura, marginal), log-verossimilhança, parâmetros livres e BIC. 39 novos testes (65 no total).
+- **Decisão e verificação:** `[Preencher pela dupla: aceito / modificado]`. Verificado por `pytest` (65 testes passando): Tabela 1 completa — espectro, meia-vida, m₁₄, m₄₁, mⱼⱼ, t, Var e B — com erro < 10⁻⁶; concordância entre métodos independentes (P⁵² por quadrados × diagonalização, M por sistemas × Z, N por inversa × Neumann, G² por duas implementações, Wilson × `scipy.stats.binomtest`); traço/determinante; Kac; B1 = 1; exemplos construídos à mão para corridas, primeira passagem empírica, episódios e contagem de 2ª ordem. Execução de teste sobre os dados reais de Serra e Vitória sem erros.
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
