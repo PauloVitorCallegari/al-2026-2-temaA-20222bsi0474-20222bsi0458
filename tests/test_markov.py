@@ -170,3 +170,215 @@ class TestPrimitividade:
         permutacao = np.array([[0, 1.0], [1.0, 0]])
         assert mk.menor_k_primitiva(permutacao) is None
 # [/IA]
+
+
+# [IA] Claude Opus 5.5 (Claude Code) – 03/12/2026 – testes dos blocos C a F
+from scipy import stats as _stats  # noqa: E402
+
+M_JJ_REF = np.array([2.004128, 4.855455, 5.743011, 8.267802])
+
+
+def _semanas(n, inicio=202001):
+    """n semanas consecutivas a partir de ``inicio`` (dentro de 2020)."""
+    return [inicio + k for k in range(n)]
+
+
+class TestSegmentos:
+    def test_lacuna_e_nan_separam_segmentos(self):
+        se = [202001, 202002, 202004, 202005, 202006, 202007]
+        niveis = [1, 2, 3, np.nan, 4, 4]
+        assert mk.segmentos(se, niveis) == [[1, 2], [3], [4, 4]]
+
+
+# ---------------------------------------------------------------- Bloco C
+
+class TestEspectro:
+    def test_tabela1_espectro(self):
+        lam = mk.espectro(P_REF)
+        assert np.max(np.abs(lam.imag)) < 1e-12
+        np.testing.assert_allclose(lam.real, [1, 0.869971, 0.618816, 0.461213],
+                                   atol=TOL_TABELA)
+
+    def test_tabela1_meia_vida(self):
+        assert mk.meia_vida(P_REF) == pytest.approx(4.976086, abs=TOL_TABELA)
+
+    def test_traco_e_determinante(self):
+        lam = mk.espectro(P_REF)
+        assert abs(lam.sum() - np.trace(P_REF)) < 1e-10
+        assert abs(np.prod(lam) - np.linalg.det(P_REF)) < 1e-10
+
+    def test_P52_dois_metodos_concordam(self):
+        A = mk.potencia_quadrados(P_REF, 52)
+        B = mk.potencia_diagonal(P_REF, 52)
+        assert np.abs(A - B).sum(axis=0).max() < 1e-10   # ||A - B||_1
+        np.testing.assert_allclose(A, np.linalg.matrix_power(P_REF, 52), atol=1e-14)
+        assert mk.eh_estocastica(A, tol=1e-10)
+
+    @pytest.mark.parametrize("n", [0, 1, 2, 3, 7, 16, 31])
+    def test_quadrados_sucessivos_pequenos(self, n):
+        np.testing.assert_allclose(mk.potencia_quadrados(P_REF, n),
+                                   np.linalg.matrix_power(P_REF, n), atol=1e-14)
+
+    def test_kappa_V(self):
+        *_, kappa = mk.diagonalizar(P_REF)
+        assert 1 <= kappa < 1e3
+
+    def test_curvas_convergencia(self):
+        D = mk.curvas_convergencia(P_REF, PI_REF, 80)
+        assert D[0, 20] == pytest.approx(0.045556, abs=TOL_TABELA)
+        # razão assintótica entre passos consecutivos tende a |lambda2|
+        assert D[0, 61] / D[0, 60] == pytest.approx(0.869971, abs=1e-3)
+
+
+# ---------------------------------------------------------------- Bloco D
+
+class TestPrimeiraPassagem:
+    def test_tabela1_m14_m41(self):
+        M = mk.primeira_passagem_sistemas(P_REF)
+        assert M[0, 3] == pytest.approx(46.873065, abs=TOL_TABELA)
+        assert M[3, 0] == pytest.approx(17.035647, abs=TOL_TABELA)
+
+    def test_tabela1_kac(self):
+        M = mk.primeira_passagem_sistemas(P_REF)
+        np.testing.assert_allclose(np.diag(M), M_JJ_REF, atol=TOL_TABELA)
+        pi = mk.pi_sistema_linear(P_REF)
+        assert np.max(np.abs(np.diag(M) - 1 / pi)) < 1e-10
+
+    def test_sistemas_e_Z_concordam(self):
+        M1 = mk.primeira_passagem_sistemas(P_REF)
+        M2 = mk.primeira_passagem_Z(P_REF)
+        assert np.max(np.abs(M1 - M2)) < 1e-10
+
+    def test_permanencia_media(self):
+        np.testing.assert_allclose(mk.permanencia_media(P_REF),
+                                   [10, 1 / 0.35, 1 / 0.35, 4])
+
+    def test_pmf_geometrica_soma_1(self):
+        assert mk.pmf_geometrica(0.75, np.arange(1, 500)).sum() == pytest.approx(1.0)
+
+    def test_corridas_excluem_censuradas(self):
+        # segmento 1: (1,2)c (2,3) (1,1) (4,2) (1,2)c ; segmento 2: (3,2)c (4,1) (3,1)c
+        se = _semanas(10) + [202012, 202013, 202014, 202015]
+        niveis = [1, 1, 2, 2, 2, 1, 4, 4, 1, 1] + [3, 3, 4, 3]
+        d = mk.corridas_completas(se, niveis)
+        assert d[1].tolist() == [1]
+        assert d[2].tolist() == [3]
+        assert d[3].tolist() == []
+        assert d[4].tolist() == [2, 1]
+
+    def test_primeira_passagem_empirica(self):
+        # de 1 para 4 em [1,2,1,4,4,1,1]: t=0 -> 3, t=2 -> 1; t=5,6 censuradas
+        tempos = mk.primeira_passagem_empirica(_semanas(7), [1, 2, 1, 4, 4, 1, 1], 1, 4)
+        assert tempos.tolist() == [1, 3]
+
+
+# ---------------------------------------------------------------- Bloco E
+
+class TestAbsorvente:
+    def test_tabela1_t_e_variancia(self):
+        r = mk.absorvente(P_REF, transientes=[1, 2, 3], absorventes=[4])
+        np.testing.assert_allclose(r["t"], [46.873065, 39.473684, 26.470588], atol=TOL_TABELA)
+        np.testing.assert_allclose(r["var"], [1788.363542, 1732.320352, 1427.271899],
+                                   atol=TOL_TABELA)
+
+    def test_tabela1_B(self):
+        r = mk.absorvente(P_REF, transientes=[2, 3], absorventes=[1, 4])
+        np.testing.assert_allclose(r["B"], [[0.742718, 0.257282], [0.461165, 0.538835]],
+                                   atol=TOL_TABELA)
+        np.testing.assert_allclose(r["B"].sum(axis=1), 1.0, atol=1e-12)   # B1 = 1
+
+    def test_t_coincide_com_m_i4(self):
+        r = mk.absorvente(P_REF, [1, 2, 3], [4])
+        M = mk.primeira_passagem_sistemas(P_REF)
+        np.testing.assert_allclose(r["t"], M[:3, 3], atol=1e-10)
+
+    def test_neumann_converge_para_inversa(self):
+        r = mk.absorvente(P_REF, [1, 2, 3], [4])
+        erros = [np.abs(mk.neumann(r["Q"], K) - r["N"]).max() for K in (10, 100, 1000, 3000)]
+        assert all(a > b for a, b in zip(erros, erros[1:]))
+        assert erros[-1] < 1e-10
+
+    def test_episodios(self):
+        # [1,2,3,2,4 | 1,2,1 | 1,2,3]: termina em 4, termina em 1, censurado
+        finais = mk.episodios(_semanas(11), [1, 2, 3, 2, 4, 1, 2, 1, 1, 2, 3])
+        assert finais.tolist() == [4, 1]
+
+    @pytest.mark.parametrize("k,n", [(5, 20), (0, 10), (37, 40)])
+    def test_wilson_igual_scipy(self, k, n):
+        ref = _stats.binomtest(k, n).proportion_ci(confidence_level=0.95, method="wilson")
+        assert mk.ic_wilson(k, n) == pytest.approx((ref.low, ref.high), abs=1e-12)
+
+
+# ---------------------------------------------------------------- Bloco F
+
+class TestPrevisao:
+    def test_pares_horizonte(self):
+        se = _semanas(5)
+        niveis = [1, 2, np.nan, 4, 1]
+        o, x0, xh = mk.pares_horizonte(se, niveis, 2)
+        assert o.tolist() == [202002] and x0.tolist() == [2] and xh.tolist() == [4]
+        _, x0, xh = mk.pares_horizonte(se, niveis, 1)
+        assert list(zip(x0, xh)) == [(1, 2), (4, 1)]
+
+    def test_previsoes_somam_1(self):
+        for h in (1, 4, 8):
+            p = mk.prever(P_REF, [1, 2, 3, 4], h)
+            np.testing.assert_allclose(p.sum(axis=1), 1.0, atol=1e-12)
+        np.testing.assert_allclose(mk.prever(P_REF, [1], 4)[0],
+                                   [0.728667, 0.172331, 0.077617, 0.021385], atol=TOL_TABELA)
+
+    def test_brier_e_log_score(self):
+        p = np.array([[0.5, 0.5, 0, 0], [0, 0, 0, 1.0]])
+        assert mk.brier(p, [1, 4]) == pytest.approx(0.25)          # (0.5 + 0)/2
+        assert mk.log_score(p, [1, 4]) == pytest.approx(-np.log(0.5) / 2)
+        assert mk.log_score(p, [3, 4]) == pytest.approx(-np.log(1e-6) / 2)   # piso
+
+
+class TestHomogeneidadeOrdem:
+    def test_G2_nulo_para_periodos_proporcionais(self):
+        C = np.array([[8, 2, 0, 0], [1, 6, 3, 0], [0, 2, 5, 3], [0, 0, 4, 6]])
+        r = mk.estatistica_G2(C, 3 * C)
+        assert r["G2"] == pytest.approx(0.0, abs=1e-10)
+        assert r["gl"] == 1 + 2 + 2 + 1
+
+    def test_G2_duas_implementacoes(self):
+        rng = np.random.default_rng(2026)
+        C_A = rng.integers(0, 30, size=(4, 4))
+        C_B = rng.integers(0, 30, size=(4, 4))
+        C_A[0, 3] = C_B[0, 3] = 0   # zero estrutural
+        g1 = mk.estatistica_G2(C_A, C_B)["G2"]
+        g2 = mk.estatistica_G2_contingencia(C_A, C_B)
+        assert g1 == pytest.approx(g2, rel=1e-10)
+
+    def test_contagem_2a_ordem_e_colapso(self):
+        se = [202001, 202002, 202003, 202005, 202006]   # lacuna em 202004
+        C2 = mk.contar_transicoes_2a_ordem(se, [1, 1, 2, 3, 4])
+        assert C2.sum() == 1
+        assert C2[mk.indice_par(1, 1), mk.indice_par(1, 2)] == 1
+        C1 = mk.colapsar_2a_ordem(C2)
+        assert C1[0, 1] == 1 and C1.sum() == 1
+
+    def test_2a_ordem_vinda_de_1a_ordem(self):
+        """Sem dados, P2[(i,j),(j,k)] = p_jk: a marginal estacionária é pi."""
+        P2 = mk.estimar_P_2a_ordem(np.zeros((16, 16)), P_REF)
+        assert mk.eh_estocastica(P2)
+        assert mk.respeita_estrutura_2a_ordem(P2)
+        pi16 = mk.pi_sistema_linear(P2)
+        np.testing.assert_allclose(mk.marginal_2a_ordem(pi16), PI_REF, atol=TOL_TABELA)
+
+    def test_estrutura_violada_e_detectada(self):
+        P2 = mk.estimar_P_2a_ordem(np.zeros((16, 16)), P_REF)
+        P2[mk.indice_par(1, 2), mk.indice_par(3, 3)] = 0.01
+        assert not mk.respeita_estrutura_2a_ordem(P2)
+
+    def test_mle_maximiza_verossimilhanca(self):
+        C = np.array([[8, 2, 0, 0], [1, 6, 3, 0], [0, 2, 5, 3], [0, 0, 4, 6]])
+        ll_mle = mk.log_verossimilhanca(C, mk.estimar_P(C))
+        ll_lap = mk.log_verossimilhanca(C, mk.estimar_P(C, alpha=0.5))
+        assert ll_mle > ll_lap
+
+    def test_parametros_e_bic(self):
+        C = np.round(P_REF * 100).astype(int)
+        assert mk.parametros_livres(C) == 2 + 3 + 3 + 2
+        assert mk.bic(-100.0, 10, 500) == pytest.approx(200 + 10 * np.log(500))
+# [/IA]
