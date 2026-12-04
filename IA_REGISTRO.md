@@ -26,7 +26,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "certo, faça download.py"
   > "preciso que faça Base do repo (Dia 1): .gitignore, requirements.txt, esboço do README.md e IA_REGISTRO.md. e me fale o que preciso instalar"
 - **Resumo da resposta:** Definição da árvore de pastas exigida pela Seção 11, indicação das URLs oficiais (API InfoDengue, API IBGE localidades e Censo 2022 tabela 4714/var 93, Sesa-ES), código de `src/download.py` com manifesto SHA-256 e arquivos base (`.gitignore`, `requirements.txt`, `README.md`, `IA_REGISTRO.md`).
-- **Decisão e verificação:** `[Preencher após revisar/rodar: ex.: Aceito com revisão manual; testado na execução única de python src/download.py e conferência de data/MANIFEST.txt.]`
+- **Decisão e verificação:** `Aceito com revisão manual; testado na execução única de python src/download.py e conferência de data/MANIFEST.txt.`
 
 ---
 
