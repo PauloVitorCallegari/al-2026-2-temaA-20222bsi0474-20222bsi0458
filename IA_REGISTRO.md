@@ -42,6 +42,17 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 4 — Núcleo matemático: blocos C a F de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 4–8 / `src/markov.py` (blocos C, D, E e F) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "faz o seguinte entao, pode seguir as fases nesse mesmo Pr e depois me mande aqui no chat um nome e desc para PR"
+- **Resumo da resposta:** Código gerado: `segmentos` (trechos sem lacuna); bloco C — `espectro`, `modulo_lambda2`, `meia_vida`, `potencia_quadrados` (quadrados sucessivos explícitos), `diagonalizar` (com κ₁(V)), `potencia_diagonal`, `curvas_convergencia`; bloco D — `permanencia_media`, `pmf_geometrica`, `corridas_completas` (exclui corridas censuradas), M por 4 sistemas 3×3 e pela matriz fundamental Z, `primeira_passagem_empirica`; bloco E — `absorvente` (N, t, Var, B), `neumann`, `episodios` (amarelo vindo do verde até 1 ou 4), `ic_wilson`; bloco F — `pares_horizonte`, `prever`, `brier`, `log_score` (piso 10⁻⁶), G² explícito e por `scipy.stats.chi2_contingency`, cadeia de 2ª ordem em 16 estados (contagem, estimação com linha de 1ª ordem para pares não observados, verificação de estrutura, marginal), log-verossimilhança, parâmetros livres e BIC. 39 novos testes (65 no total).
+- **Decisão e verificação:** `[Preencher pela dupla: aceito / modificado]`. Verificado por `pytest` (65 testes passando): Tabela 1 completa — espectro, meia-vida, m₁₄, m₄₁, mⱼⱼ, t, Var e B — com erro < 10⁻⁶; concordância entre métodos independentes (P⁵² por quadrados × diagonalização, M por sistemas × Z, N por inversa × Neumann, G² por duas implementações, Wilson × `scipy.stats.binomtest`); traço/determinante; Kac; B1 = 1; exemplos construídos à mão para corridas, primeira passagem empírica, episódios e contagem de 2ª ordem. Execução de teste sobre os dados reais de Serra e Vitória sem erros.
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
