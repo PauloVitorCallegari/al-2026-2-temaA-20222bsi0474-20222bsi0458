@@ -64,6 +64,31 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 6 — Revisão da Etapa 1 e correção do hash do CSV do IBGE
+- **Data:** 04/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 1 / `.gitattributes`, `data/ibge_es_municipios.csv`, `results/tabelas/e1_canal2_conferencia.csv`
+- **Prompt relevante (texto integral):**
+  > "beleza, eu entrei na branch da etapa1 onde o paulo já fez, revisa antes da gente seguir"
+  > "pode ser, aonde vai ficar essa pasta?" (aceitando clonar o repositório fora do iCloud)
+  > "pode commitar"
+- **Resumo da resposta:** Revisão de `src/dados.py`, `src/etapa1.py` e dos resultados da Etapa 1. Em um clone limpo, o SHA-256 de `data/ibge_es_municipios.csv` não conferia com o manifesto: o arquivo foi gravado com fins de linha CRLF (padrão do `csv.DictWriter`), o manifesto registrou esse hash e o git converteu o arquivo para LF no commit. Correção: `.gitattributes` com `data/** -text` e restauração dos bytes CRLF originais (sem alterar o conteúdo). Regeneração da conferência do Canal 2, que estava desatualizada em relação a `canal2_manual.csv`. Pendências apontadas: comparação do Canal 3 com o boletim da Sesa, Canal 2 como verificação obrigatória, prompts integrais no Registro 5.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado em clone limpo: SHA-256 do arquivo restaurado (e do blob armazenado pelo git) igual ao do manifesto; `python -m src.etapa1` com 79/79 hashes e todas as verificações obrigatórias `True`.
+
+---
+
+## Registro 7 — Etapa 2: estimação de P̂, incerteza e suavização
+- **Data:** 04/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 2 / `src/etapa2.py`, `tests/test_etapa2.py`
+- **Prompt relevante (texto integral):**
+  > "quero seguir para a etapa2, a gente depende da etapa1?"
+  > "nao vamos aprovar esse pr do paulo agora, estamos deixando os pr para o final, eu preciso somente que voce revise a pr do paulo para ter entedimento e seguirmos com a etapa2"
+- **Resumo da resposta:** `src/etapa2.py` calcula C, P̂ (máxima verossimilhança), erros-padrão e P̂ suavizada por Laplace (α = 0,5) para Serra, Vitória e ES agregado (soma das 78 matrizes de contagens), mede ‖π − π^(α)‖₁, tabela de assimetria (subir/permanecer/descer) e zeros de C, mapas de calor em escala de cinza e verificações obrigatórias. 4 testes em `tests/test_etapa2.py`.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` e por `python -m src.etapa2`: P̂ ≥ 0 e P̂1 = 1 com tolerância 10⁻¹² (MLE e Laplace, nos 3 recortes); soma de C igual às transições válidas da Etapa 1 em Serra (573), Vitória (573), ES (44.694) e em cada um dos 78 municípios.
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
