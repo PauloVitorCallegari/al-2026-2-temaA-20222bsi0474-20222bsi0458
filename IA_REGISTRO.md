@@ -26,7 +26,66 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "certo, faça download.py"
   > "preciso que faça Base do repo (Dia 1): .gitignore, requirements.txt, esboço do README.md e IA_REGISTRO.md. e me fale o que preciso instalar"
 - **Resumo da resposta:** Definição da árvore de pastas exigida pela Seção 11, indicação das URLs oficiais (API InfoDengue, API IBGE localidades e Censo 2022 tabela 4714/var 93, Sesa-ES), código de `src/download.py` com manifesto SHA-256 e arquivos base (`.gitignore`, `requirements.txt`, `README.md`, `IA_REGISTRO.md`).
-- **Decisão e verificação:** `[Preencher após revisar/rodar: ex.: Aceito com revisão manual; testado na execução única de python src/download.py e conferência de data/MANIFEST.txt.]`
+- **Decisão e verificação:** `Aceito com revisão manual; testado na execução única de python src/download.py e conferência de data/MANIFEST.txt.`
+
+---
+
+## Registro 3 — Núcleo matemático: blocos A e B de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 1–3 / `src/markov.py` (blocos A e B) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "negocio é o seguinte, nos estamos na pasta do meu repositorio do meu trabalho de Algebra Linear, na minha pasta downloads, tem o pdf Trabalho A Dengue que é as especificacoes do trabalhos, e nas imagens em anexo tem o contexto do nosso trabalho, a principio eu quero comecar implementando os markov, pra gente comecar, quero que voce me diz do que se trata os markov e como vamos implmentar eles"
+  > (Anexos: capturas da estrutura de repositório planejada no Registro 2.) Em seguida: "sim" (aceitando começar pelos blocos A e B com os testes da Tabela 1).
+- **Resumo da resposta:** Explicação de cadeias de Markov aplicadas aos níveis de alerta e plano de `src/markov.py` em blocos (A: estimação; B: estacionária; C: espectro/potências; D: primeira passagem; E: absorvente; F: previsão e testes). Código gerado: calendário epidemiológico (SE 53 pela regra da semana que contém 4 de janeiro), `contar_transicoes` (sem atravessar lacunas, rejeita duplicatas), `estimar_P` (MLE e Laplace), `erro_padrao`, `eh_estocastica`, `frequencia_empirica`, `evoluir`, π por sistema linear, por método das potências explícito e por autovetor à esquerda, `menor_k_primitiva` e `limite_wielandt`; 26 testes pytest.
+- **Decisão e verificação:** `Aceito após revisão pela dupla`. Verificado por `pytest` (26 testes passando: Tabela 1 — π, e1P⁴, ‖e1P²⁰−π‖₁, menor k = 2 — com erro < 10⁻⁶; concordância dos 3 métodos < 10⁻¹⁰; série manual com lacuna e SE 53). Regra do calendário conferida contra a coluna `data_iniSE` das 574 semanas de Serra.
+
+---
+
+## Registro 4 — Núcleo matemático: blocos C a F de `src/markov.py`
+- **Data:** 03/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapas 4–8 / `src/markov.py` (blocos C, D, E e F) e `tests/test_markov.py`
+- **Prompt relevante (texto integral):**
+  > "faz o seguinte entao, pode seguir as fases nesse mesmo Pr e depois me mande aqui no chat um nome e desc para PR"
+- **Resumo da resposta:** Código gerado: `segmentos` (trechos sem lacuna); bloco C — `espectro`, `modulo_lambda2`, `meia_vida`, `potencia_quadrados` (quadrados sucessivos explícitos), `diagonalizar` (com κ₁(V)), `potencia_diagonal`, `curvas_convergencia`; bloco D — `permanencia_media`, `pmf_geometrica`, `corridas_completas` (exclui corridas censuradas), M por 4 sistemas 3×3 e pela matriz fundamental Z, `primeira_passagem_empirica`; bloco E — `absorvente` (N, t, Var, B), `neumann`, `episodios` (amarelo vindo do verde até 1 ou 4), `ic_wilson`; bloco F — `pares_horizonte`, `prever`, `brier`, `log_score` (piso 10⁻⁶), G² explícito e por `scipy.stats.chi2_contingency`, cadeia de 2ª ordem em 16 estados (contagem, estimação com linha de 1ª ordem para pares não observados, verificação de estrutura, marginal), log-verossimilhança, parâmetros livres e BIC. 39 novos testes (65 no total).
+- **Decisão e verificação:** `Aceito após revisão pela dupla`. Verificado por `pytest` (65 testes passando): Tabela 1 completa — espectro, meia-vida, m₁₄, m₄₁, mⱼⱼ, t, Var e B — com erro < 10⁻⁶; concordância entre métodos independentes (P⁵² por quadrados × diagonalização, M por sistemas × Z, N por inversa × Neumann, G² por duas implementações, Wilson × `scipy.stats.binomtest`); traço/determinante; Kac; B1 = 1; exemplos construídos à mão para corridas, primeira passagem empírica, episódios e contagem de 2ª ordem. Execução de teste sobre os dados reais de Serra e Vitória sem erros.
+
+---
+
+## Registro 5 — Acesso aos dados congelados e Etapa 1
+- **Data:** 04/12/2026
+- **Ferramenta / Modelo:** Claude Opus 5.5 e Gemini (Antigravity)
+- **Etapa / Seção:** Etapa 1 / `src/dados.py`, `src/etapa1.py`, `tests/test_etapa1.py` e conferência assistida do Canal 2
+- **Prompt relevante (texto integral):**
+  > "sim" (aceitando montar `src/etapa1.py` integrado ao `src/markov.py`), seguido de solicitação de ajustes pontuais de legibilidade/verificação e apoio na leitura das 20 semanas sorteadas nas páginas do portal InfoDengue para `data/conferencia/canal2_manual.csv`.
+- **Resumo da resposta:** Criação do módulo offline `src/dados.py`, implementação completa da Etapa 1 (`src/etapa1.py` com auditoria dos 78 municípios, checagem SHA-256, verificação independente de lacunas por `data_iniSE`, sorteio/conferência do Canal 2, resumo anual do Canal 3 e figuras em P&B/escala de cinza), testes unitários (`tests/test_etapa1.py`) e tabela de conferência visual do portal InfoDengue (SE 47/2026).
+- **Decisão e verificação:** Aceito e revisado manualmente no VS Code; validado com `pytest -q` (72 testes passando) e `python -m src.etapa1` (9/9 verificações `True` em `results/tabelas/e1_verificacoes.csv`, incluindo 20/20 semanas no Canal 2 e 79/79 hashes SHA-256).
+
+---
+
+## Registro 6 — Revisão da Etapa 1 e correção do hash do CSV do IBGE
+- **Data:** 04/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 1 / `.gitattributes`, `data/ibge_es_municipios.csv`, `results/tabelas/e1_canal2_conferencia.csv`
+- **Prompt relevante (texto integral):**
+  > "beleza, eu entrei na branch da etapa1 onde o paulo já fez, revisa antes da gente seguir"
+  > "pode ser, aonde vai ficar essa pasta?" (aceitando clonar o repositório fora do iCloud)
+  > "pode commitar"
+- **Resumo da resposta:** Revisão de `src/dados.py`, `src/etapa1.py` e dos resultados da Etapa 1. Em um clone limpo, o SHA-256 de `data/ibge_es_municipios.csv` não conferia com o manifesto: o arquivo foi gravado com fins de linha CRLF (padrão do `csv.DictWriter`), o manifesto registrou esse hash e o git converteu o arquivo para LF no commit. Correção: `.gitattributes` com `data/** -text` e restauração dos bytes CRLF originais (sem alterar o conteúdo). Regeneração da conferência do Canal 2, que estava desatualizada em relação a `canal2_manual.csv`. Pendências apontadas: comparação do Canal 3 com o boletim da Sesa, Canal 2 como verificação obrigatória, prompts integrais no Registro 5.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado em clone limpo: SHA-256 do arquivo restaurado (e do blob armazenado pelo git) igual ao do manifesto; `python -m src.etapa1` com 79/79 hashes e todas as verificações obrigatórias `True`.
+
+---
+
+## Registro 7 — Etapa 2: estimação de P̂, incerteza e suavização
+- **Data:** 04/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 2 / `src/etapa2.py`, `tests/test_etapa2.py`
+- **Prompt relevante (texto integral):**
+  > "quero seguir para a etapa2, a gente depende da etapa1?"
+  > "nao vamos aprovar esse pr do paulo agora, estamos deixando os pr para o final, eu preciso somente que voce revise a pr do paulo para ter entedimento e seguirmos com a etapa2"
+- **Resumo da resposta:** `src/etapa2.py` calcula C, P̂ (máxima verossimilhança), erros-padrão e P̂ suavizada por Laplace (α = 0,5) para Serra, Vitória e ES agregado (soma das 78 matrizes de contagens), mede ‖π − π^(α)‖₁, tabela de assimetria (subir/permanecer/descer) e zeros de C, mapas de calor em escala de cinza e verificações obrigatórias. 4 testes em `tests/test_etapa2.py`.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` e por `python -m src.etapa2`: P̂ ≥ 0 e P̂1 = 1 com tolerância 10⁻¹² (MLE e Laplace, nos 3 recortes); soma de C igual às transições válidas da Etapa 1 em Serra (573), Vitória (573), ES (44.694) e em cada um dos 78 municípios.
 
 ---
 

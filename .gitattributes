@@ -1,0 +1,2 @@
+# Dados congelados: o git nao deve alterar fins de linha (o SHA-256 do MANIFEST depende dos bytes exatos)
+data/** -text

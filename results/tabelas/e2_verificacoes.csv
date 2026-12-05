@@ -1,0 +1,11 @@
+verificacao,ok,detalhe
+Serra: P̂ ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 0; max |soma da linha - 1| = 0.0e+00
+Serra: P̂ Laplace (α=0.5) ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 0.00484; max |soma da linha - 1| = 1.1e-16
+Vitória: P̂ ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 0; max |soma da linha - 1| = 1.1e-16
+Vitória: P̂ Laplace (α=0.5) ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 0.00169; max |soma da linha - 1| = 1.1e-16
+ES agregado: P̂ ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 0; max |soma da linha - 1| = 0.0e+00
+ES agregado: P̂ Laplace (α=0.5) ≥ 0 e P̂1 = 1 (tol. 1e-12),True,mínimo 9.47e-05; max |soma da linha - 1| = 1.1e-16
+Serra: soma de C = transições válidas da Etapa 1,True,soma de C = 573; Etapa 1 = 573
+Vitória: soma de C = transições válidas da Etapa 1,True,soma de C = 573; Etapa 1 = 573
+ES agregado: soma de C = transições válidas da Etapa 1,True,soma de C = 44694; Etapa 1 = 44694
+Cada um dos 78 municípios: soma de C = transições válidas da Etapa 1,True,78/78 conferem
