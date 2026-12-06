@@ -89,6 +89,18 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 8 — Etapa 3: distribuição estacionária, primitividade e frequência empírica
+- **Data:** 05/12/2026
+- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Etapa / Seção:** Etapa 3 / `src/etapa3.py`, `tests/test_etapa3.py` e revisão dos artefatos gerados
+- **Prompt relevante (texto integral):**
+  > "certo, podemos ir para a etapa3"
+  > "certo, acabei de rodar pytest -q python -m src.etapa3 analise os arquivos resultantes(figuras e tabelas) para ver se estao corretos"
+- **Resumo da resposta:** Implementação de `src/etapa3.py` (cálculo de π por sistema linear, método das potências explícito a partir de `e1`, `e4` e uniforme até `10⁻¹²` e autovetor à esquerda de `P̂ᵀ`; primitividade `menor_k` vs. limite de Wielandt; comparação com a frequência empírica; tabelas CSV, figura P&B `e3_pi_vs_empirica.png` e verificações obrigatórias) e de 4 testes unitários em `tests/test_etapa3.py`, seguidos de conferência dos 6 arquivos gerados em `results/`.
+- **Decisão e verificação:** Aceito após revisão manual no VS Code; validado com `pytest -q` (80/80 testes passando, incluindo Tabela 1 em `test_etapa3.py`) e `python -m src.etapa3` (12/12 verificações `True` em `results/tabelas/e3_verificacoes.csv`, concordância entre os 3 métodos ≤ `1,99e-11`, resíduos ≤ `8,90e-13`, `k = 2 ≤ 10` e valores de π idênticos aos de `e2_pi.csv`).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
