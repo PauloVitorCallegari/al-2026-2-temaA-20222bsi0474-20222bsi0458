@@ -21,7 +21,7 @@ results/figuras/e3_pi_vs_empirica.png      comparação visual pi x frequência 
 Uso:  python -m src.etapa3      (ou  python src/etapa3.py)
 """
 
-# [IA] Gemini (Antigravity) – 05/12/2026 – Etapa 3: distribuição estacionária (3 métodos), primitividade e frequência empírica
+# [IA] Gemini 4 Neon (Antigravity) – 05/12/2026 (revisado 07/12/2026) – Etapa 3: distribuição estacionária (3 métodos), primitividade e frequência empírica
 from __future__ import annotations
 
 import sys
@@ -237,8 +237,12 @@ def figura_pi_vs_empirica(resultados: dict[str, dict], caminho: Path) -> None:
         ax.grid(axis="y", color="0.85", linewidth=0.6)
         ax.set_axisbelow(True)
 
+    ymax = max(
+        max(float(r["pi"].max()), float(r["freq_empirica"].max()))
+        for r in resultados.values()
+    )
     eixos[0].set_ylabel("Proporção de semanas")
-    eixos[0].set_ylim(0, 0.85)
+    eixos[0].set_ylim(0, min(1.0, ymax * 1.15))
     eixos[-1].legend(frameon=True, fontsize=8, loc="upper right")
     fig.tight_layout()
     fig.savefig(caminho, dpi=300)
@@ -274,7 +278,28 @@ def montar_verificacoes(resultados: dict[str, dict]) -> pd.DataFrame:
             bool(r["menor_k"] is not None and r["menor_k"] <= r["limite_wielandt"] and r["min_entrada_Pk"] > 0),
             f"k = {r['menor_k']}; mín entrada de P̂^k = {r['min_entrada_Pk']:.3e}",
         ))
+        iters = [r["metodos"][f"potencias_{p}"]["iteracoes"] for p in ("e1", "e4", "uniforme")]
+        est = r["iter_teorica"]
+        iter_ok = bool(np.isfinite(est) and all(0.5 * est <= it <= 1.25 * est for it in iters))
+        itens.append((
+            f"{nome}: iterações do método das potências coerentes com |λ₂|",
+            iter_ok,
+            f"iter = {min(iters)}–{max(iters)}; estimativa ln(tol)/ln|λ₂| = {est:.1f} (|λ₂| = {r['lambda2_mod']:.4f})",
+        ))
     return pd.DataFrame(itens, columns=["verificacao", "ok", "detalhe"])
+
+
+def salvar_csv_formatado(df: pd.DataFrame, caminho: Path, formatos: dict[str, str]) -> None:
+    """Salva DataFrame formatando colunas numéricas explicitamente para reprodutibilidade."""
+    saida = df.copy()
+    for col, fmt in formatos.items():
+        if col not in saida.columns:
+            continue
+        if fmt == "int":
+            saida[col] = saida[col].map(lambda v: "" if pd.isna(v) else str(int(v)))
+        else:
+            saida[col] = saida[col].map(lambda v: "" if pd.isna(v) else format(float(v), fmt))
+    saida.to_csv(caminho, index=False)
 
 
 # ---------------------------------------------------------------------------
@@ -299,9 +324,24 @@ def main() -> None:
         for chave, C in matrizes_C.items()
     }
 
-    tabela_pi_metodos(resultados).to_csv(tab / "e3_pi_metodos.csv", index=False)
-    tabela_iteracoes(resultados).to_csv(tab / "e3_iteracoes_potencias.csv", index=False)
-    tabela_primitividade(resultados).to_csv(tab / "e3_primitividade.csv", index=False)
+    salvar_csv_formatado(
+        tabela_pi_metodos(resultados),
+        tab / "e3_pi_metodos.csv",
+        {
+            "pi_1": ".6f", "pi_2": ".6f", "pi_3": ".6f", "pi_4": ".6f",
+            "iteracoes": "int", "residuo_L1": ".3e", "diff_L1_sistema": ".3e",
+        },
+    )
+    salvar_csv_formatado(
+        tabela_iteracoes(resultados),
+        tab / "e3_iteracoes_potencias.csv",
+        {"iteracoes": "int", "lambda2_mod": ".6f", "estimativa_teorica": ".2f", "residuo_L1": ".3e"},
+    )
+    salvar_csv_formatado(
+        tabela_primitividade(resultados),
+        tab / "e3_primitividade.csv",
+        {"menor_k": "int", "limite_wielandt": "int", "min_entrada_Pk": ".3e"},
+    )
     tabela_pi_vs_empirica(resultados).to_csv(tab / "e3_pi_vs_empirica.csv", index=False, float_format="%.6f")
     figura_pi_vs_empirica(resultados, fig / "e3_pi_vs_empirica.png")
 

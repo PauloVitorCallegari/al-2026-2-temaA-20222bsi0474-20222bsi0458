@@ -3,11 +3,14 @@ Serra: concordância entre os 3 métodos até 1e-10,True,máx ||π_a - π_b||₁
 Serra: resíduo ||πP̂ - π||₁ registrado (<= 1e-10),True,máx resíduo = 8.46e-13
 Serra: π > 0 e soma 1 (tol. 1e-12),True,mín π = 0.068063; |soma - 1| = 0.0e+00
 Serra: matriz primitiva com menor k <= limite de Wielandt (10),True,k = 2; mín entrada de P̂^k = 1.413e-03
+Serra: iterações do método das potências coerentes com |λ₂|,True,iter = 201–205; estimativa ln(tol)/ln|λ₂| = 215.0 (|λ₂| = 0.8794)
 Vitória: concordância entre os 3 métodos até 1e-10,True,máx ||π_a - π_b||₁ = 1.99e-11
 Vitória: resíduo ||πP̂ - π||₁ registrado (<= 1e-10),True,máx resíduo = 8.90e-13
 Vitória: π > 0 e soma 1 (tol. 1e-12),True,mín π = 0.083770; |soma - 1| = 0.0e+00
 Vitória: matriz primitiva com menor k <= limite de Wielandt (10),True,k = 2; mín entrada de P̂^k = 2.871e-03
+Vitória: iterações do método das potências coerentes com |λ₂|,True,iter = 262–278; estimativa ln(tol)/ln|λ₂| = 297.4 (|λ₂| = 0.9113)
 ES agregado: concordância entre os 3 métodos até 1e-10,True,máx ||π_a - π_b||₁ = 1.47e-11
 ES agregado: resíduo ||πP̂ - π||₁ registrado (<= 1e-10),True,máx resíduo = 8.66e-13
 ES agregado: π > 0 e soma 1 (tol. 1e-12),True,mín π = 0.010252; |soma - 1| = 0.0e+00
 ES agregado: matriz primitiva com menor k <= limite de Wielandt (10),True,k = 2; mín entrada de P̂^k = 8.362e-04
+ES agregado: iterações do método das potências coerentes com |λ₂|,True,iter = 203–216; estimativa ln(tol)/ln|λ₂| = 227.9 (|λ₂| = 0.8858)

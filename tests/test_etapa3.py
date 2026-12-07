@@ -1,6 +1,6 @@
 """Testes da Etapa 3 (src/etapa3.py)."""
 
-# [IA] Gemini (Antigravity) – 05/12/2026 – testes da Etapa 3
+# [IA] Gemini 4 Neon (Antigravity) – 05/12/2026 – testes da Etapa 3
 import numpy as np
 import pytest
 

@@ -73,7 +73,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "pode ser, aonde vai ficar essa pasta?" (aceitando clonar o repositório fora do iCloud)
   > "pode commitar"
 - **Resumo da resposta:** Revisão de `src/dados.py`, `src/etapa1.py` e dos resultados da Etapa 1. Em um clone limpo, o SHA-256 de `data/ibge_es_municipios.csv` não conferia com o manifesto: o arquivo foi gravado com fins de linha CRLF (padrão do `csv.DictWriter`), o manifesto registrou esse hash e o git converteu o arquivo para LF no commit. Correção: `.gitattributes` com `data/** -text` e restauração dos bytes CRLF originais (sem alterar o conteúdo). Regeneração da conferência do Canal 2, que estava desatualizada em relação a `canal2_manual.csv`. Pendências apontadas: comparação do Canal 3 com o boletim da Sesa, Canal 2 como verificação obrigatória, prompts integrais no Registro 5.
-- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado em clone limpo: SHA-256 do arquivo restaurado (e do blob armazenado pelo git) igual ao do manifesto; `python -m src.etapa1` com 79/79 hashes e todas as verificações obrigatórias `True`.
+- **Decisão e verificação:** Aceito após revisão pela dupla. Verificado em clone limpo: SHA-256 do arquivo restaurado (e do blob armazenado pelo git) igual ao do manifesto; `python -m src.etapa1` com 79/79 hashes e todas as verificações obrigatórias `True`.
 
 ---
 
@@ -85,19 +85,21 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "quero seguir para a etapa2, a gente depende da etapa1?"
   > "nao vamos aprovar esse pr do paulo agora, estamos deixando os pr para o final, eu preciso somente que voce revise a pr do paulo para ter entedimento e seguirmos com a etapa2"
 - **Resumo da resposta:** `src/etapa2.py` calcula C, P̂ (máxima verossimilhança), erros-padrão e P̂ suavizada por Laplace (α = 0,5) para Serra, Vitória e ES agregado (soma das 78 matrizes de contagens), mede ‖π − π^(α)‖₁, tabela de assimetria (subir/permanecer/descer) e zeros de C, mapas de calor em escala de cinza e verificações obrigatórias. 4 testes em `tests/test_etapa2.py`.
-- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` e por `python -m src.etapa2`: P̂ ≥ 0 e P̂1 = 1 com tolerância 10⁻¹² (MLE e Laplace, nos 3 recortes); soma de C igual às transições válidas da Etapa 1 em Serra (573), Vitória (573), ES (44.694) e em cada um dos 78 municípios.
+- **Decisão e verificação:** Aceito após revisão pela dupla. Verificado por `pytest` e por `python -m src.etapa2`: P̂ ≥ 0 e P̂1 = 1 com tolerância 10⁻¹² (MLE e Laplace, nos 3 recortes); soma de C igual às transições válidas da Etapa 1 em Serra (573), Vitória (573), ES (44.694) e em cada um dos 78 municípios.
 
 ---
 
 ## Registro 8 — Etapa 3: distribuição estacionária, primitividade e frequência empírica
-- **Data:** 05/12/2026
+- **Data:** 05/12/2026 (revisão aplicada em 07/12/2026)
 - **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Etapa 3 / `src/etapa3.py`, `tests/test_etapa3.py` e revisão dos artefatos gerados
 - **Prompt relevante (texto integral):**
+  > (Em continuidade à sessão em que o PDF oficial do enunciado e a estrutura da Etapa 3 — cálculo de π por 3 métodos independentes, primitividade vs. limite de Wielandt e frequência empírica — já estavam carregados no contexto.)
   > "certo, podemos ir para a etapa3"
   > "certo, acabei de rodar pytest -q python -m src.etapa3 analise os arquivos resultantes(figuras e tabelas) para ver se estao corretos"
-- **Resumo da resposta:** Implementação de `src/etapa3.py` (cálculo de π por sistema linear, método das potências explícito a partir de `e1`, `e4` e uniforme até `10⁻¹²` e autovetor à esquerda de `P̂ᵀ`; primitividade `menor_k` vs. limite de Wielandt; comparação com a frequência empírica; tabelas CSV, figura P&B `e3_pi_vs_empirica.png` e verificações obrigatórias) e de 4 testes unitários em `tests/test_etapa3.py`, seguidos de conferência dos 6 arquivos gerados em `results/`.
-- **Decisão e verificação:** Aceito após revisão manual no VS Code; validado com `pytest -q` (80/80 testes passando, incluindo Tabela 1 em `test_etapa3.py`) e `python -m src.etapa3` (12/12 verificações `True` em `results/tabelas/e3_verificacoes.csv`, concordância entre os 3 métodos ≤ `1,99e-11`, resíduos ≤ `8,90e-13`, `k = 2 ≤ 10` e valores de π idênticos aos de `e2_pi.csv`).
+  > "Revisao do ryan no pr da etapa 3: [captura de tela com os pontos de revisão sobre formatação dos CSVs, eixo Y dinâmico, verificação de iterações × |λ₂| e atualização do IA_REGISTRO.md]"
+- **Resumo da resposta:** Implementação de `src/etapa3.py` (cálculo de π por sistema linear, método das potências explícito a partir de `e1`, `e4` e uniforme até `10⁻¹²` e autovetor à esquerda de `P̂ᵀ`; primitividade `menor_k` vs. limite de Wielandt; comparação com a frequência empírica; tabelas CSV com formatação numérica explícita para reprodutibilidade entre máquinas, figura P&B `e3_pi_vs_empirica.png` com eixo Y dinâmico e verificações obrigatórias incluindo coerência de iterações com `|λ₂|`) e de 4 testes unitários em `tests/test_etapa3.py`.
+- **Decisão e verificação:** Aceito após revisão pela dupla (incluindo os ajustes apontados na revisão do PR pelo integrante 2); validado com `pytest -q` (95/95 testes passando, incluindo Tabela 1 em `test_etapa3.py`) e `python -m src.etapa3` (15/15 verificações `True` em `results/tabelas/e3_verificacoes.csv`, concordância entre os 3 métodos ≤ `1,99e-11`, resíduos ≤ `8,90e-13`, `k = 2 ≤ 10`, iterações coerentes com `|λ₂|` e valores de π idênticos aos de `e2_pi.csv`).
 
 ---
 
@@ -109,7 +111,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "quero seguir para a etapa 4,o que precisamos?"
   > "pode começar a etapa 4, sobre o que voce disse, nos ja dividimos, eu vou fazer a 4 6 e 8, mas assim que fizermos a 4 fazemos o restante, pode seguir"
 - **Resumo da resposta:** `src/etapa4.py` calcula, para Serra, Vitória e ES agregado, o espectro de P̂ (ordenado por módulo), |λ₂|, meia-vida, diagonalização com κ₁(V), P̂⁵² por quadrados sucessivos (laço explícito de `markov.potencia_quadrados`) e por VΛ⁵²V⁻¹ com a norma 1 da diferença, curvas ‖eᵢP̂ⁿ − π‖₁ (n até 80) com a reta de referência C|λ₂|ⁿ (C = menor envelope a partir de n = 10) e a taxa de convergência observada por mínimos quadrados; tabelas CSV, figura em escala log legível em P&B e verificações. 4 testes em `tests/test_etapa4.py`, incluindo um caso com autovalores complexos.
-- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` (84 testes passando; Tabela 1: espectro, meia-vida 4,976086 e ‖e₁P²⁰ − π‖₁) e por `python -m src.etapa4` (15/15 verificações `True`: soma dos autovalores = traço e produto = determinante com erro ≤ 1,3e-15; ‖P̂⁵²_quadrados − P̂⁵²_diagonal‖₁ ≤ 7,8e-14; P̂⁵² estocástica; taxa observada a menos de 0,005 de |λ₂|).
+- **Decisão e verificação:** Aceito após revisão pela dupla. Verificado por `pytest` (84 testes passando; Tabela 1: espectro, meia-vida 4,976086 e ‖e₁P²⁰ − π‖₁) e por `python -m src.etapa4` (15/15 verificações `True`: soma dos autovalores = traço e produto = determinante com erro ≤ 1,3e-15; ‖P̂⁵²_quadrados − P̂⁵²_diagonal‖₁ ≤ 7,8e-14; P̂⁵² estocástica; taxa observada a menos de 0,005 de |λ₂|).
 
 ---
 
@@ -121,7 +123,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "sim pode fazer os commits na minha autoria, e depois seguir na etapa6 mas me confirme aqui antes de iniciar a 6"
   > "pode começar"
 - **Resumo da resposta:** `src/etapa6.py` calcula, para Serra, Vitória e ES agregado: (a) nível 4 absorvente — N, t, Var e desvio-padrão; (b) transientes {2, 3} e absorventes {1, 4} — B = NR; (c) episódios empíricos (entrada em 2 vindo de 1 até a primeira visita a 1 ou 4; no ES, somados nos 78 municípios) com proporção terminada em 4 e IC de Wilson de 95%; (d) erro ‖∑ₖ₌₀ᴷ Qᵏ − N‖₁ por K (soma incremental) até 10⁻¹⁰, conferido com `markov.neumann`, raio espectral de Q e menor m com ‖Qᵐ‖∞ < 1 (Proposição 4). Tabelas CSV, figuras P&B (`e6_neumann.png`, `e6_B_vs_empirico.png`) e verificações. 4 testes em `tests/test_etapa6.py`.
-- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` (88 testes passando; Tabela 1: t, Var e B) e por `python -m src.etapa6` (24/24 verificações `True`: B1 = 1 com erro ≤ 2,2e-16; t = mᵢ₄ da primeira passagem com erro ≤ 2,8e-14; N pela inversa = Neumann com erro < 10⁻¹⁰; I − Q invertível; B dentro do IC de 95% nos três recortes).
+- **Decisão e verificação:** Aceito após revisão pela dupla. Verificado por `pytest` (88 testes passando; Tabela 1: t, Var e B) e por `python -m src.etapa6` (24/24 verificações `True`: B1 = 1 com erro ≤ 2,2e-16; t = mᵢ₄ da primeira passagem com erro ≤ 2,8e-14; N pela inversa = Neumann com erro < 10⁻¹⁰; I − Q invertível; B dentro do IC de 95% nos três recortes).
 
 ---
 
