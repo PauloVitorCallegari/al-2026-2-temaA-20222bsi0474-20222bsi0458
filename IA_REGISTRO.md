@@ -136,6 +136,17 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 12 — Etapa 7: previsão fora da amostra (2015–2022 × 2023–2025)
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Etapa / Seção:** Etapa 7 / `src/etapa7.py`, `tests/test_etapa7.py` e artefatos em `results/`
+- **Prompt relevante (texto integral):**
+  > "Implemente a Etapa 7 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa7.py` e `tests/test_etapa7.py`, seguindo o mesmo estilo enxuto e 100% offline de `src/etapa2.py` e `src/etapa3.py`, reutilizando as funções do Bloco F já existentes em `src/markov.py` e `src/dados.py`. Requisitos obrigatórios da Etapa 7 (para Serra e Vitória): 1. Separação temporal rigorosa sem vazamento de dados: Treino (2015–2022): estimar `P_treino` (`mk.estimar_P`) e `pi_treino` (`mk.pi_sistema_linear`) usando exclusivamente semanas e transições de 2015 a 2022 (nenhuma observação de 2023–2025 pode entrar na estimação). Teste (2023–2025): para cada semana `t` de teste e horizonte `h ∈ {1, 4, 8}`, obter os pares `(X_t, X_{t+h})` dentro de 2023–2025 (`mk.pares_horizonte`) e gerar a previsão `p_t = e_{X_t} @ P_treino^h` (`mk.prever`). 2. Comparar a cadeia de Markov com as duas referências obrigatórias nos mesmos pares de teste: Persistência (`p_t = e_{X_t}`); Climatologia (`p_t = pi_treino`). 3. Avaliar cada combinação município × horizonte × método pela pontuação de Brier multicategoria (`mk.brier`) e pela pontuação logarítmica com piso `10^-6` (`mk.log_score`). 4. Salvar em `results/tabelas/`: `e7_previsao.csv`, `e7_P_treino_serra.csv`, `e7_P_treino_vitoria.csv`, `e7_pi_treino.csv`, `e7_serie_2024_h4.csv` e `e7_verificacoes.csv`. 5. Gerar a figura `results/figuras/e7_previsao_2024_h4.png` (300 DPI, 100% legível em impressão preto e branco com tipos de linha/marcadores distintos): gráfico de 2024 (para Serra e Vitória) mostrando, alinhado pela semana-alvo `t+4`, a probabilidade prevista de nível 4 em `h = 4` e o nível observado. Testes (`tests/test_etapa7.py`): Verificar que o recorte treino/teste não vaza nenhuma semana de 2023–2025 para `P_treino` ou `pi_treino`; verificar que todas as previsões somam 1 e são não negativas; validar Brier e log-score (incluindo o piso `10^-6`) em uma série sintética pequena conferida à mão, e testar `montar_verificacoes`."
+- **Resumo da resposta:** Implementação de `src/etapa7.py` (separação temporal 2015–2022 × 2023–2025, estimação de `P̂_treino` e `π_treino`, avaliação de Markov × persistência × climatologia em `h ∈ {1, 4, 8}` por Brier e log-score com piso `10⁻⁶`, série semanal e figura P&B de 2024 em `h = 4` e tabela de verificações) e de 4 testes unitários em `tests/test_etapa7.py`, além da inspeção das tabelas e da figura `e7_previsao_2024_h4.png`.
+- **Decisão e verificação:** Aceito após revisão pela dupla; validado com `pytest -q` (95/95 testes passando, incluindo ausência de vazamento e conferência manual de Brier/log-score com piso `10⁻⁶`) e `python -m src.etapa7` (8/8 verificações `True` em `results/tabelas/e7_verificacoes.csv`: `P̂_treino` estocástica, treino `201501..202252` disjunto do teste `202301..202553`, e todas as previsões somando 1 com desvio máximo `3,3e-16`).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
