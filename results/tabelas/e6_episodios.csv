@@ -1,0 +1,4 @@
+recorte,n_episodios,n_terminam_em_4,n_terminam_em_1,proporcao_4,ic95_inf,ic95_sup,B_2_para_4,B_dentro_do_ic
+serra,12,4,8,0.333333,0.138120,0.609378,0.360656,True
+vitoria,11,4,7,0.363636,0.151665,0.646199,0.297872,True
+es,783,208,575,0.265645,0.235907,0.297671,0.292718,True
