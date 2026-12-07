@@ -6,7 +6,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 1 — Template do relatório no Google Docs
 - **Data:** 24–25/11/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Relatório (estrutura inicial / Seção 10)
 - **Prompt relevante (texto integral):**
   > "Preciso de ajuda para fazer um trabalho de Algebra Linear que estou fazendo em dupla, por enquanto me ajude com o template do relatorio, preciso que deixe meu documento do google igual ao template fornecido para seguir as regras do trabalho"
@@ -18,7 +18,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 2 — Planejamento da estrutura do repositório e base inicial
 - **Data:** 26–29/11/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Organização do repositório / Etapa 1 (Aquisição)
 - **Prompt relevante (texto integral):**
   > "me fale como ficara a estrutura do projeto, quero fazer manualmente cada arquivo"
@@ -91,7 +91,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 8 — Etapa 3: distribuição estacionária, primitividade e frequência empírica
 - **Data:** 05/12/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Etapa 3 / `src/etapa3.py`, `tests/test_etapa3.py` e revisão dos artefatos gerados
 - **Prompt relevante (texto integral):**
   > "certo, podemos ir para a etapa3"
@@ -122,6 +122,17 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > "pode começar"
 - **Resumo da resposta:** `src/etapa6.py` calcula, para Serra, Vitória e ES agregado: (a) nível 4 absorvente — N, t, Var e desvio-padrão; (b) transientes {2, 3} e absorventes {1, 4} — B = NR; (c) episódios empíricos (entrada em 2 vindo de 1 até a primeira visita a 1 ou 4; no ES, somados nos 78 municípios) com proporção terminada em 4 e IC de Wilson de 95%; (d) erro ‖∑ₖ₌₀ᴷ Qᵏ − N‖₁ por K (soma incremental) até 10⁻¹⁰, conferido com `markov.neumann`, raio espectral de Q e menor m com ‖Qᵐ‖∞ < 1 (Proposição 4). Tabelas CSV, figuras P&B (`e6_neumann.png`, `e6_B_vs_empirico.png`) e verificações. 4 testes em `tests/test_etapa6.py`.
 - **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` (88 testes passando; Tabela 1: t, Var e B) e por `python -m src.etapa6` (24/24 verificações `True`: B1 = 1 com erro ≤ 2,2e-16; t = mᵢ₄ da primeira passagem com erro ≤ 2,8e-14; N pela inversa = Neumann com erro < 10⁻¹⁰; I − Q invertível; B dentro do IC de 95% nos três recortes).
+
+---
+
+## Registro 11 — Etapa 5: permanência, corridas, primeira passagem e fórmula de Kac
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Etapa / Seção:** Etapa 5 / `src/etapa5.py`, `tests/test_etapa5.py` e revisão dos artefatos gerados
+- **Prompt relevante (texto integral):**
+  > "Implemente a Etapa 5 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa5.py` e `tests/test_etapa5.py`, seguindo o mesmo estilo enxuto, claro (nível graduação) e 100% offline de `src/etapa2.py` e `src/etapa3.py`, reutilizando as funções do Bloco D já existentes em `src/markov.py` e `src/dados.py`. Requisitos obrigatórios da Etapa 5 (para Serra, Vitória e ES agregado): 1. Permanência média teórica `1 / (1 - p_ii)` (`mk.permanencia_media`) comparada às durações observadas das corridas completas (`mk.corridas_completas`, excluindo corridas censuradas pelo início, fim ou lacunas)... 2. Para o nível 4, comparar o histograma empírico das durações das corridas com a distribuição geométrica implicada pelo modelo (`mk.pmf_geometrica`)... 3. Montar a matriz de tempos médios de primeira passagem `M = (m_ij)` pelos dois caminhos independentes: quatro sistemas lineares 3×3 (`mk.primeira_passagem_sistemas`) e matriz fundamental `Z = (I - P + 1π)^(-1)` (`mk.primeira_passagem_Z`)... 4. Conferir a fórmula de Kac (`m_jj == 1 / pi_j`) com tolerância 10^-10... 5. Calcular nos dados os tempos empíricos de primeira passagem de 1 para 4 e de 4 para 1 (`mk.primeira_passagem_empirica`)... 6. Gerar `results/tabelas/e5_verificacoes.csv`..."*
+- **Resumo da resposta:** Implementação de `src/etapa5.py` (permanência teórica × corridas completas extraídas município a município, histograma × distribuição geométrica no nível 4 em `e5_duracoes_nivel4.png`, matriz `M` por sistemas 3×3 e por matriz fundamental `Z`, verificação da fórmula de Kac e tempos empíricos `1→4` e `4→1`) e de 3 testes unitários em `tests/test_etapa5.py`, seguidos de revisão dos 9 artefatos gerados em `results/`.
+- **Decisão e verificação:** Aceito após revisão manual no VS Code; validado com `pytest -q` (91/91 testes passando, incluindo `m_14`, `m_41` e `m_jj` da Tabela 1 em `test_etapa5.py`) e `python -m src.etapa5` (9/9 verificações `True` em `results/tabelas/e5_verificacoes.csv`, erro de Kac ≤ `2,84e-14`, discrepância sistemas 3×3 × `Z` ≤ `1,71e-13` e `m_i4` coincidindo com `t` da Etapa 6).
 
 ---
 
