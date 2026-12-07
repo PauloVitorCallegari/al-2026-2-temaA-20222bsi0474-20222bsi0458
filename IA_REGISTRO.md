@@ -101,6 +101,18 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 9 — Etapa 4: espectro, meia-vida, P̂⁵² e convergência
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 4 / `src/etapa4.py`, `tests/test_etapa4.py`
+- **Prompt relevante (texto integral):**
+  > "quero seguir para a etapa 4,o que precisamos?"
+  > "pode começar a etapa 4, sobre o que voce disse, nos ja dividimos, eu vou fazer a 4 6 e 8, mas assim que fizermos a 4 fazemos o restante, pode seguir"
+- **Resumo da resposta:** `src/etapa4.py` calcula, para Serra, Vitória e ES agregado, o espectro de P̂ (ordenado por módulo), |λ₂|, meia-vida, diagonalização com κ₁(V), P̂⁵² por quadrados sucessivos (laço explícito de `markov.potencia_quadrados`) e por VΛ⁵²V⁻¹ com a norma 1 da diferença, curvas ‖eᵢP̂ⁿ − π‖₁ (n até 80) com a reta de referência C|λ₂|ⁿ (C = menor envelope a partir de n = 10) e a taxa de convergência observada por mínimos quadrados; tabelas CSV, figura em escala log legível em P&B e verificações. 4 testes em `tests/test_etapa4.py`, incluindo um caso com autovalores complexos.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` (84 testes passando; Tabela 1: espectro, meia-vida 4,976086 e ‖e₁P²⁰ − π‖₁) e por `python -m src.etapa4` (15/15 verificações `True`: soma dos autovalores = traço e produto = determinante com erro ≤ 1,3e-15; ‖P̂⁵²_quadrados − P̂⁵²_diagonal‖₁ ≤ 7,8e-14; P̂⁵² estocástica; taxa observada a menos de 0,005 de |λ₂|).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
