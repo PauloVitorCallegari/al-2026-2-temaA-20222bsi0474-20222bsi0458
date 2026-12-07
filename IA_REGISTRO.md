@@ -113,6 +113,18 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 10 — Etapa 6: cadeia absorvente, série de Neumann e episódios empíricos
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 6 / `src/etapa6.py`, `tests/test_etapa6.py`
+- **Prompt relevante (texto integral):**
+  > "sim pode fazer os commits na minha autoria, e depois seguir na etapa6 mas me confirme aqui antes de iniciar a 6"
+  > "pode começar"
+- **Resumo da resposta:** `src/etapa6.py` calcula, para Serra, Vitória e ES agregado: (a) nível 4 absorvente — N, t, Var e desvio-padrão; (b) transientes {2, 3} e absorventes {1, 4} — B = NR; (c) episódios empíricos (entrada em 2 vindo de 1 até a primeira visita a 1 ou 4; no ES, somados nos 78 municípios) com proporção terminada em 4 e IC de Wilson de 95%; (d) erro ‖∑ₖ₌₀ᴷ Qᵏ − N‖₁ por K (soma incremental) até 10⁻¹⁰, conferido com `markov.neumann`, raio espectral de Q e menor m com ‖Qᵐ‖∞ < 1 (Proposição 4). Tabelas CSV, figuras P&B (`e6_neumann.png`, `e6_B_vs_empirico.png`) e verificações. 4 testes em `tests/test_etapa6.py`.
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest` (88 testes passando; Tabela 1: t, Var e B) e por `python -m src.etapa6` (24/24 verificações `True`: B1 = 1 com erro ≤ 2,2e-16; t = mᵢ₄ da primeira passagem com erro ≤ 2,8e-14; N pela inversa = Neumann com erro < 10⁻¹⁰; I − Q invertível; B dentro do IC de 95% nos três recortes).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
