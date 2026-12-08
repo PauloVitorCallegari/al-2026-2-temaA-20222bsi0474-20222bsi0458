@@ -125,6 +125,49 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 11 — Etapa 5: permanência, corridas, primeira passagem e fórmula de Kac
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Etapa / Seção:** Etapa 5 / `src/etapa5.py`, `tests/test_etapa5.py` e revisão dos artefatos gerados
+- **Prompt relevante (texto integral):**
+  > Implemente a Etapa 5 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa5.py` e `tests/test_etapa5.py`, seguindo o mesmo estilo enxuto, claro (nível graduação) e 100% offline de `src/etapa2.py` e `src/etapa3.py`, reutilizando as funções do Bloco D já existentes em `src/markov.py` e `src/dados.py`.
+  >
+  > Requisitos obrigatórios da Etapa 5 (para Serra, Vitória e ES agregado):
+  > 1. Permanência média teórica `1 / (1 - p_ii)` (`mk.permanencia_media`) comparada às durações observadas das corridas completas (`mk.corridas_completas`, excluindo corridas censuradas pelo início, fim ou lacunas), registrando quantidade de corridas, média, mediana e desvio-padrão em cada nível. No ES agregado, extrair as corridas município a município e concatenar os arrays (nunca concatenar séries de municípios diferentes antes de extrair corridas).
+  > 2. Para o nível 4, comparar o histograma empírico das durações das corridas com a distribuição geométrica implicada pelo modelo (`mk.pmf_geometrica`), salvando tabela com as frequências observadas × teóricas e a figura `results/figuras/e5_duracoes_nivel4.png` (300 DPI, 100% legível em impressão preto e branco com barras/linhas/marcadores distintos).
+  > 3. Montar a matriz de tempos médios de primeira passagem `M = (m_ij)` pelos dois caminhos independentes:
+  >    - quatro sistemas lineares 3×3 (`mk.primeira_passagem_sistemas`);
+  >    - matriz fundamental `Z = (I - P + 1π)^(-1)` (`mk.primeira_passagem_Z`).
+  >    Salvar as matrizes `M` com no máximo 6 casas decimais e registrar a discrepância máxima entre os dois métodos.
+  > 4. Conferir a fórmula de Kac (`m_jj == 1 / pi_j`) com tolerância 10^-10 nos três recortes.
+  > 5. Calcular nos dados os tempos empíricos de primeira passagem de 1 para 4 e de 4 para 1 (`mk.primeira_passagem_empirica`, também calculando município a município no ES agregado) e compará-los com `m_14` e `m_41` (com número de observações, média, mediana e desvio-padrão).
+  > 6. Gerar `results/tabelas/e5_verificacoes.csv` verificando: fórmula de Kac até 10^-10, concordância entre `M` por sistemas lineares e por matriz fundamental `Z` até 10^-10, e positividade das permanências/tempos médios.
+  >
+  > Testes (`tests/test_etapa5.py`):
+  > - Reproduzir `m_14`, `m_41` e `m_jj = 1/pi_j` da Tabela 1 (`P_ref`) com erro absoluto < 10^-6.
+  > - Testar concordância entre `primeira_passagem_sistemas` e `primeira_passagem_Z`, fórmula de Kac até 10^-10, permanência média e corridas/tempos empíricos em série sintética pequena construída à mão, além de `montar_verificacoes`.
+  >
+  > Mantenha marcação `# [IA] ... # [/IA]` nos dois arquivos, evite artifícios desnecessários de Python e rode `pytest -q` e `python -m src.etapa5` ao final para conferir os resultados gerados.
+- **Resumo da resposta:** Implementação de `src/etapa5.py` (permanência teórica × corridas completas extraídas município a município, histograma × distribuição geométrica no nível 4 em `e5_duracoes_nivel4.png`, matriz `M` por sistemas 3×3 e por matriz fundamental `Z`, verificação da fórmula de Kac e tempos empíricos `1→4` e `4→1` com contagem `n_censuradas`) e de 3 testes unitários em `tests/test_etapa5.py`, seguidos de revisão dos 9 artefatos gerados em `results/` e ajustes após revisão do PR #8.
+- **Decisão e verificação:** Aceito após revisão da dupla (PR #8); validado com `pytest -q` (91/91 testes passando, incluindo `m_14`, `m_41`, `m_jj` da Tabela 1 e contagem de censuradas em `test_etapa5.py`) e `python -m src.etapa5` (9/9 verificações `True` em `results/tabelas/e5_verificacoes.csv`, erro de Kac ≤ `2,84e-14` e discrepância sistemas 3×3 × `Z` ≤ `1,71e-13`).
+
+---
+
+## Registro 13 — Etapa 5: diagnóstico de onde a cadeia de 1ª ordem se ajusta mal
+- **Data:** 08/12/2026
+- **Ferramenta / Modelo:** Claude Opus 5.5 (Claude Code)
+- **Etapa / Seção:** Etapa 5 / `src/etapa5.py` (bloco "5. Diagnóstico do ajuste", coluna `dp_geometrico`), `tests/test_etapa5.py` e novos artefatos em `results/`
+- **Prompt relevante (texto integral):**
+  > "voltando na etapa 5, o paulo pediu pra eu arrumar onde o modelo fica mal ajustado"
+  >
+  > (pergunta da IA: investigar no código, só texto do relatório ou os dois?) "qual voce recomendaria para o trabalho seguindo as especificacao do professor?"
+  >
+  > (pergunta da IA: em qual branch?) "Na branch etapa5"
+- **Resumo da resposta:** A IA recomendou não alterar o modelo (o enunciado pede "conservar resultados inesperados e investigá-los" e não alterar dados para obter conclusão) e sim medir o desajuste. Implementou: fração de corridas de 1 semana × `1 - p_ii` com IC de Wilson (`e5_duracao_1.csv`); DP da geométrica ao lado do DP observado (`e5_permanencia.csv`); curva de sobrevivência do nível 4 em escala log (`e5_sobrevivencia_nivel4.png`); decomposição `m_ij = 1/(1 - p_ii) + Σ_{k≠i,j} p_ik/(1 - p_ii) m_kj`, teórica e empírica (`e5_decomposicao_passagem.csv`); bootstrap paramétrico com `default_rng(2026)` e 1000 réplicas para Serra e Vitória (`e5_bootstrap_passagem.csv`); 5 testes novos.
+- **Decisão e verificação:** Pendente de revisão pela dupla (PR #8). Validado com `pytest -q` (96/96) e `python -m src.etapa5` (21/21 verificações `True`, incluindo as decomposições teórica e empírica somando `m_ij` e a média empírica). Resultados principais: no ES, `Pr(D = 1)` observada fica fora do IC de Wilson nos 4 níveis (nível 3: 0,026 × 0,413; nível 4: 0,041 × 0,107); em Serra e Vitória todos os ICs contêm a geométrica, e as médias empíricas de `m_14` e `m_41` caem dentro da faixa de 95% do bootstrap (Vitória `m_41`: 11,03 em [5,94; 38,57]).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
