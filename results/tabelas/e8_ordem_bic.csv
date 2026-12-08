@@ -1,0 +1,5 @@
+contagem_k,ordem,log_verossimilhanca,k,n_triplas,BIC
+efetiva sum(c_i - 1),1,-213.101163,11,572,496.042855
+efetiva sum(c_i - 1),2,-193.841949,14,572,476.571843
+conservadora m^r (m - 1),1,-213.101163,12,572,502.391994
+conservadora m^r (m - 1),2,-193.841949,48,572,692.442569

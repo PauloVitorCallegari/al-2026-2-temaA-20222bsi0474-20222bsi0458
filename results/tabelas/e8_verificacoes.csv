@@ -1,0 +1,14 @@
+verificacao,ok,detalhe
+C_A + C_B = matriz de contagens do ES da Etapa 2 (igualdade exata),True,soma de C_A + C_B = 44694; Etapa 2 = 44694
+G² pelas duas implementações (tol. 1e-08),True,|diferença| = 3.467449e-12
+P̂_A estocástica (tol. 1e-12),True,mínimo 0.000000e+00; max |soma da linha - 1| = 0.000000e+00
+P̂_B estocástica (tol. 1e-12),True,mínimo 0.000000e+00; max |soma da linha - 1| = 1.110223e-16
+A = P̂_A^26 P̂_B^26 estocástica (tol. 1e-12),True,mínimo 9.745448e-03; max |soma da linha - 1| = 2.220446e-16
+A por quadrados sucessivos x numpy.matrix_power (tol. 1e-12),True,max |diferença| = 0.000000e+00
+pi de A: sistema linear x autovetor (tol. 1e-10),True,max |diferença| = 8.326673e-17
+Serra: cada linha de P̂2 (16 x 16) estocástica (tol. 1e-12),True,max |soma da linha - 1| = 1.110223e-16
+"Serra: P̂2 respeita a estrutura (i, j) -> (j, k)",True,1 pares sem triplas usam a linha j da 1ª ordem
+Serra: soma de C1 colapsada = soma de C2 = n,True,soma C1 = 572; soma C2 = 572; n = 572
+"Serra: pi de 16 estados, sistema linear x autovetor (tol. 1e-10)",True,max |diferença| = 9.992007e-16
+26 municípios elegíveis: pi por sistema x autovetor (tol. 1e-10),True,máximo entre os municípios = 1.609823e-15
+26 municípios elegíveis: m_14 por sistemas x Z (tol. 1e-10),True,máximo entre os municípios = 9.947598e-14
