@@ -168,6 +168,70 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 14 — Etapa 8: sazonalidade, ordem da cadeia e comparação entre municípios
+- **Data:** 08/12/2026
+- **Ferramenta / Modelo:** Claude Code — Claude Opus 5.5 (`claude-opus-5-5`)
+- **Etapa / Seção:** Etapa 8 / `src/etapa8.py`, `tests/test_etapa8.py`
+- **Prompt relevante (texto integral):**
+  > Implemente a Etapa 8 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa8.py` e `tests/test_etapa8.py`, seguindo o mesmo estilo enxuto, claro (nível graduação) e 100% offline de `src/etapa2.py`, `src/etapa3.py` e `src/etapa5.py`. Reutilize as funções do Bloco F já existentes em `src/markov.py` (`estatistica_G2`, `estatistica_G2_contingencia`, `contar_transicoes_2a_ordem`, `estimar_P_2a_ordem`, `respeita_estrutura_2a_ordem`, `colapsar_2a_ordem`, `marginal_2a_ordem`, `log_verossimilhanca`, `parametros_livres`, `bic`) e as de `src/dados.py` e `src/etapa2.py`. Não altere `src/markov.py`; se precisar de uma função auxiliar nova, coloque em `src/etapa8.py`.
+  >
+  > Pergunta da etapa: "A dinâmica é a mesma em toda parte e em todo tempo?"
+  >
+  > Requisitos obrigatórios:
+  >
+  > (a) Sazonalidade (ES agregado)
+  > 1. Separar as transições válidas pela semana de ORIGEM: A = transições que começam nas SE 1–26; B = SE 27 em diante (a SE 53 entra em B). Fazer a separação município a município (nenhuma transição atravessa lacuna nem a fronteira entre municípios) e somar as 78 matrizes para obter C_A e C_B do ES.
+  > 2. Estimar P̂_A e P̂_B (`mk.estimar_P`) e testar a homogeneidade com G² (`mk.estatistica_G2`), com gl = Σ_i (c_i − 1), em que c_i é o número de entradas positivas da linha i da matriz agregada C_A + C_B. Comparar com o quantil 0,95 da qui-quadrado e registrar G², gl, quantil e p-valor. Conferir G² por uma segunda implementação (`mk.estatistica_G2_contingencia`). Salvar também uma tabela com c_i por linha, para justificar os graus de liberdade no relatório.
+  > 3. Calcular a matriz anual A = P̂_A^26 · P̂_B^26 por dois caminhos (`mk.potencia_quadrados` e `np.linalg.matrix_power`) e registrar a discrepância. Calcular a distribuição estacionária de A por dois métodos (`mk.pi_sistema_linear` e `mk.pi_autovetor`) e compará-la com o π do ES agregado (da matriz de todas as transições), por ‖π_A − π‖₁ e nível a nível.
+  >
+  > (b) Ordem (Serra)
+  > 4. Montar C2 (16 × 16) com `mk.contar_transicoes_2a_ordem` e P̂2 com `mk.estimar_P_2a_ordem`. Listar numa tabela os pares (i, j) nunca observados, cujas linhas recebem a linha j da 1ª ordem.
+  > 5. Para comparar as ordens 1 e 2 sobre a MESMA amostra de triplas, usar C1 = `mk.colapsar_2a_ordem(C2)` e P̂1 = `mk.estimar_P(C1)`. Calcular ℓ1, ℓ2 (`mk.log_verossimilhanca`), k1, k2 (`mk.parametros_livres`), n = número de triplas e o BIC de cada ordem. Registrar também, como sensibilidade, o BIC com a contagem conservadora de parâmetros (m(m−1) = 12 e m²(m−1) = 48).
+  > 6. Calcular a distribuição estacionária da cadeia de 16 estados por dois métodos, sua marginal em X_t (`mk.marginal_2a_ordem`) e a distância ‖marginal − π^(1)‖₁ para o π da 1ª ordem de Serra.
+  >
+  > (c) Municípios
+  > 7. Para todos os municípios elegíveis (coluna `elegivel` de `results/e1_auditoria.csv`, critério ≥ 5 semanas em cada nível e ≥ 400 transições): estimar P̂ e calcular π4 (sistema linear, conferido pelo autovetor), |λ2| (`mk.modulo_lambda2`) e m14 (`mk.primeira_passagem_sistemas`, conferido por `mk.primeira_passagem_Z`). Salvar uma tabela com todos os elegíveis (geocode, nome, população 2022, número de transições, π4, |λ2|, m14) e outra com os 10 maiores π4 e seus números de transições.
+  > 8. Figura `results/figuras/e8_pi4_populacao.png`: π4 contra a população do Censo 2022 (`populacao_2022` em `data/ibge_es_municipios.csv`), eixo x em escala log, destacando Serra e Vitória com marcadores distintos e rótulos. 300 DPI, legível em impressão preto e branco (sem depender de cor).
+  >
+  > Arquivos gerados (todos os CSV com `float_format`, no máximo 6 casas decimais nas matrizes e notação científica `%.6e` para discrepâncias, para que regenerar em outra máquina não mude o último dígito):
+  > - results/tabelas/e8_C_A_es.csv, e8_C_B_es.csv, e8_P_A_es.csv, e8_P_B_es.csv, e8_A_anual_es.csv
+  > - results/tabelas/e8_G2.csv (G², G² da 2ª implementação, diferença, gl, quantil 0,95, p-valor, conclusão)
+  > - results/tabelas/e8_gl_linhas.csv (c_i por linha)
+  > - results/tabelas/e8_pi_anual.csv (π_A por 2 métodos × π do ES)
+  > - results/tabelas/e8_ordem_bic.csv (ℓ, k, n, BIC para ordens 1 e 2, nas duas contagens de k)
+  > - results/tabelas/e8_pares_nao_observados.csv
+  > - results/tabelas/e8_pi16_serra.csv (π de 16 estados e marginal × π de 1ª ordem)
+  > - results/tabelas/e8_municipios.csv e e8_top10_pi4.csv
+  > - results/tabelas/e8_verificacoes.csv
+  > - results/figuras/e8_pi4_populacao.png
+  >
+  > Verificações (em e8_verificacoes.csv; o script deve lançar `RuntimeError` se alguma falhar, como em `etapa5.py`):
+  > - C_A + C_B igual à matriz de contagens do ES da Etapa 2 (igualdade exata de inteiros);
+  > - G² pelas duas implementações concorda até 1e-8;
+  > - P̂_A, P̂_B e A estocásticas (tol. 1e-12); A pelos dois caminhos concorda até 1e-12;
+  > - π_A pelos dois métodos concorda até 1e-10;
+  > - cada linha de P̂2 é estocástica (tol. 1e-12) e respeita a estrutura (i, j) → (j, k) (`mk.respeita_estrutura_2a_ordem`);
+  > - soma de C1 colapsada = soma de C2 = n;
+  > - π de 16 estados pelos dois métodos concorda até 1e-10;
+  > - para cada município elegível: π pelos dois métodos até 1e-10 e m14 por sistemas × Z até 1e-10 (pode ser uma única linha com o máximo das discrepâncias).
+  >
+  > Testes (`tests/test_etapa8.py`), com séries sintéticas pequenas construídas à mão:
+  > - separação A/B pela semana de origem, incluindo uma transição que começa na SE 26 (vai para A), uma na SE 27 (vai para B) e uma na SE 53 (vai para B), e uma lacuna que não pode gerar transição;
+  > - G² calculado à mão num exemplo 2 × 2 simples e concordância entre as duas implementações;
+  > - A = P_A^26 P_B^26 estocástica e igual pelos dois caminhos;
+  > - P̂2 estocástica, respeitando a estrutura, e marginal somando 1;
+  > - tabelas com colunas e tamanhos esperados e `montar_verificacoes` passando.
+  >
+  > Regras de código:
+  > - Não forçar diferenças pequenas a zero (nada de `if abs(diff) < 1e-12: diff = 0.0`); registre o valor real.
+  > - Não imprimir nem afirmar no código conclusões que não sejam verificadas; o script deve só imprimir os números (G² × quantil, BIC1 × BIC2, ‖π_A − π‖₁, ‖marginal − π‖₁ e o top 10).
+  > - Qualquer aleatoriedade, se houver, usa `numpy.random.default_rng(2026)`.
+  > - Mantenha a marcação `# [IA] <ferramenta> – <data> – <descrição>` e `# [/IA]` nos dois arquivos, evite artifícios desnecessários de Python e rode `pytest -q` e `python -m src.etapa8` ao final para conferir os resultados gerados.
+- **Resumo da resposta:** `src/etapa8.py` com função própria `separar_por_semestre` (mesma regra de transição válida de `mk.contar_transicoes`, classificando pela SE de origem; SE 53 em B), somada município a município; P̂_A, P̂_B, G² por duas implementações e tabela de c_i; A = P̂_A²⁶P̂_B²⁶ por quadrados sucessivos e `matrix_power`; π de A por sistema linear e autovetor × π do ES. Para Serra: C2, P̂2 (pares sem triplas usam a linha j de P̂1 da mesma amostra), ℓ, k, BIC nas contagens efetiva e conservadora, π de 16 estados por dois métodos e marginal × π de 1ª ordem (todas as transições). Para os 26 elegíveis: π₄, |λ₂|, m₁₄ (com conferências), top 10 e figura P&B em escala log. Verificações com `RuntimeError` e 7 testes (séries à mão e simuladas com `default_rng(2026)`).
+- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest -q` (102 testes passando) e `python -m src.etapa8` (13/13 verificações `True`: C_A + C_B = C do ES da Etapa 2 exatamente; |G² − G²_contingência| = 3,5e-12; A pelos dois caminhos com diferença 0; π de A e π de 16 estados pelos dois métodos ≤ 1e-15; m₁₄ sistemas × Z ≤ 1e-13 nos 26 municípios).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]
