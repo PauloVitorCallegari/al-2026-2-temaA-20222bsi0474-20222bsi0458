@@ -6,7 +6,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 1 — Template do relatório no Google Docs
 - **Data:** 24–25/11/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Relatório (estrutura inicial / Seção 10)
 - **Prompt relevante (texto integral):**
   > "Preciso de ajuda para fazer um trabalho de Algebra Linear que estou fazendo em dupla, por enquanto me ajude com o template do relatorio, preciso que deixe meu documento do google igual ao template fornecido para seguir as regras do trabalho"
@@ -18,7 +18,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 2 — Planejamento da estrutura do repositório e base inicial
 - **Data:** 26–29/11/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Organização do repositório / Etapa 1 (Aquisição)
 - **Prompt relevante (texto integral):**
   > "me fale como ficara a estrutura do projeto, quero fazer manualmente cada arquivo"
@@ -55,7 +55,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 5 — Acesso aos dados congelados e Etapa 1
 - **Data:** 04/12/2026
-- **Ferramenta / Modelo:** Claude Opus 5.5 e Gemini (Antigravity)
+- **Ferramenta / Modelo:** Claude Opus 5.5 e Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Etapa 1 / `src/dados.py`, `src/etapa1.py`, `tests/test_etapa1.py` e conferência assistida do Canal 2
 - **Prompt relevante (texto integral):**
   > "sim" (aceitando montar `src/etapa1.py` integrado ao `src/markov.py`), seguido de solicitação de ajustes pontuais de legibilidade/verificação e apoio na leitura das 20 semanas sorteadas nas páginas do portal InfoDengue para `data/conferencia/canal2_manual.csv`.
@@ -91,7 +91,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 8 — Etapa 3: distribuição estacionária, primitividade e frequência empírica
 - **Data:** 05/12/2026 (revisão aplicada em 07/12/2026)
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Etapa 3 / `src/etapa3.py`, `tests/test_etapa3.py` e revisão dos artefatos gerados
 - **Prompt relevante (texto integral):**
   > (Em continuidade à sessão em que o PDF oficial do enunciado e a estrutura da Etapa 3 — cálculo de π por 3 métodos independentes, primitividade vs. limite de Wielandt e frequência empírica — já estavam carregados no contexto.)
@@ -177,7 +177,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   >
   > (pergunta da IA: em qual branch?) "Na branch etapa5"
 - **Resumo da resposta:** A IA recomendou não alterar o modelo (o enunciado pede "conservar resultados inesperados e investigá-los" e não alterar dados para obter conclusão) e sim medir o desajuste. Implementou: fração de corridas de 1 semana × `1 - p_ii` com IC de Wilson (`e5_duracao_1.csv`); DP da geométrica ao lado do DP observado (`e5_permanencia.csv`); curva de sobrevivência do nível 4 em escala log (`e5_sobrevivencia_nivel4.png`); decomposição `m_ij = 1/(1 - p_ii) + Σ_{k≠i,j} p_ik/(1 - p_ii) m_kj`, teórica e empírica (`e5_decomposicao_passagem.csv`); bootstrap paramétrico com `default_rng(2026)` e 1000 réplicas para Serra e Vitória (`e5_bootstrap_passagem.csv`); 5 testes novos.
-- **Decisão e verificação:** Pendente de revisão pela dupla (PR #8). Validado com `pytest -q` (96/96) e `python -m src.etapa5` (21/21 verificações `True`, incluindo as decomposições teórica e empírica somando `m_ij` e a média empírica). Resultados principais: no ES, `Pr(D = 1)` observada fica fora do IC de Wilson nos 4 níveis (nível 3: 0,026 × 0,413; nível 4: 0,041 × 0,107); em Serra e Vitória todos os ICs contêm a geométrica, e as médias empíricas de `m_14` e `m_41` caem dentro da faixa de 95% do bootstrap (Vitória `m_41`: 11,03 em [5,94; 38,57]).
+- **Decisão e verificação:** Aceito após revisão pela dupla (PR #8). Validado com `pytest -q` (96/96) e `python -m src.etapa5` (21/21 verificações `True`, incluindo as decomposições teórica e empírica somando `m_ij` e a média empírica). Resultados principais: no ES, `Pr(D = 1)` observada fica fora do IC de Wilson nos 4 níveis (nível 3: 0,026 × 0,413; nível 4: 0,041 × 0,107); em Serra e Vitória todos os ICs contêm a geométrica, e as médias empíricas de `m_14` e `m_41` caem dentro da faixa de 95% do bootstrap (Vitória `m_41`: 11,03 em [5,94; 38,57]).
 
 ---
 
@@ -241,7 +241,29 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
   > - Qualquer aleatoriedade, se houver, usa `numpy.random.default_rng(2026)`.
   > - Mantenha a marcação `# [IA] <ferramenta> – <data> – <descrição>` e `# [/IA]` nos dois arquivos, evite artifícios desnecessários de Python e rode `pytest -q` e `python -m src.etapa8` ao final para conferir os resultados gerados.
 - **Resumo da resposta:** `src/etapa8.py` com função própria `separar_por_semestre` (mesma regra de transição válida de `mk.contar_transicoes`, classificando pela SE de origem; SE 53 em B), somada município a município; P̂_A, P̂_B, G² por duas implementações e tabela de c_i; A = P̂_A²⁶P̂_B²⁶ por quadrados sucessivos e `matrix_power`; π de A por sistema linear e autovetor × π do ES. Para Serra: C2, P̂2 (pares sem triplas usam a linha j de P̂1 da mesma amostra), ℓ, k, BIC nas contagens efetiva e conservadora, π de 16 estados por dois métodos e marginal × π de 1ª ordem (todas as transições). Para os 26 elegíveis: π₄, |λ₂|, m₁₄ (com conferências), top 10 e figura P&B em escala log. Verificações com `RuntimeError` e 7 testes (séries à mão e simuladas com `default_rng(2026)`).
-- **Decisão e verificação:** `[Preencher pela dupla]`. Verificado por `pytest -q` (102 testes passando) e `python -m src.etapa8` (13/13 verificações `True`: C_A + C_B = C do ES da Etapa 2 exatamente; |G² − G²_contingência| = 3,5e-12; A pelos dois caminhos com diferença 0; π de A e π de 16 estados pelos dois métodos ≤ 1e-15; m₁₄ sistemas × Z ≤ 1e-13 nos 26 municípios).
+- **Decisão e verificação:** Aceito após revisão pela dupla (PR #9). Verificado por `pytest -q` (102 testes passando) e `python -m src.etapa8` (13/13 verificações `True`: C_A + C_B = C do ES da Etapa 2 exatamente; |G² − G²_contingência| = 3,5e-12; A pelos dois caminhos com diferença 0; π de A e π de 16 estados pelos dois métodos ≤ 1e-15; m₁₄ sistemas × Z ≤ 1e-13 nos 26 municípios).
+
+---
+
+## Registro 15 — Redação das Seções 4.1, 4.3, 4.5 e 4.7 e inserção de tabelas/figuras no relatório (Google Docs)
+- **Data:** 07/12/2026
+- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Etapa / Seção:** Relatório no Google Docs / Tabela 1 (Seção 3.1), Seções 4.1, 4.3, 4.5 e 4.7, Lista de Figuras e Lista de Tabelas
+- **Prompt relevante (texto integral):**
+  > "Certo, preciso que agora você faça o relatorio(colocar os resultados(figuras e tabelas) siga o pdf do professor sobre o trabalho, porém só faça analise das etapas que eu fiquei responsavel(1,3,5 e 7) o resto das etapas o ryan irá fazer"
+- **Resumo da resposta:** Preenchimento no Google Docs da Tabela 1 (conferência do Canal 2 — 20 semanas sorteadas), redação das Seções 4.1 (Etapa 1), 4.3 (Etapa 3), 4.5 (Etapa 5, incluindo os pontos da revisão do PR #8) e 4.7 (Etapa 7) com os cinco elementos obrigatórios (objetivo, procedimento, resultado, verificação e interpretação), inserção das Tabelas 2, 4, 6, 7, 8 e 10 lidas diretamente dos CSVs em `results/` e das Figuras 1, 2, 4, 6 e 9 em 300 DPI, além da atualização da numeração na Lista de Figuras e Lista de Tabelas preservando intactas as seções das Etapas 2, 4, 6 e 8.
+- **Decisão e verificação:** Aceito com revisão pela dupla no Google Docs; todos os valores numéricos foram gerados diretamente a partir dos CSVs de `results/` e conferidos contra as saídas de `src/etapa1.py`, `src/etapa3.py`, `src/etapa5.py` e `src/etapa7.py`, com verificação do sumário e das imagens embutidas.
+
+---
+
+## Registro 16 — Script orquestrador `run_all.py` e documentação `README.md`
+- **Data:** 08/12/2026
+- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Etapa / Seção:** Finalização do repositório / `run_all.py` e `README.md` (Seção 11)
+- **Prompt relevante (texto integral):**
+  > "certo , faça run_all.py e o readme.md para mim"
+- **Resumo da resposta:** Criação do script offline `run_all.py` (executando `etapa1.main()` a `etapa8.main()` em sequência com medição de tempo por etapa e tempo total) e preenchimento completo do `README.md` conforme a Seção 11 do enunciado (nomes e matrículas, justificativa e elegibilidade de Vitória, versão do Python, comandos exatos de instalação/testes/execução, tempo real de execução, árvore de pastas e tabela de rastreabilidade de todas as figuras e tabelas do relatório).
+- **Decisão e verificação:** Aceito após revisão manual; validado pela execução completa offline de `python run_all.py` (todas as 8 etapas concluídas com todas as verificações `[OK]` em ~23,2 s) e `pytest -q` (106/106 testes passando).
 
 ---
 
