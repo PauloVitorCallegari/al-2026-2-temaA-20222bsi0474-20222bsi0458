@@ -124,3 +124,62 @@ def test_tabelas_e_verificacoes_etapa5():
     assert linha_14["media_observada"] == pytest.approx(20.0)
     assert linha_14["teorico_m_ij"] == pytest.approx(46.873065, abs=1e-6)
 # [/IA]
+
+
+# [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – testes do diagnóstico do ajuste da Etapa 5
+def test_decomposicao_teorica_soma_m_ij():
+    M = mk.primeira_passagem_sistemas(P_REF)
+    for i, j in ((1, 4), (4, 1), (2, 3)):
+        restante, apos = etapa5.decompor_m_teorico(P_REF, M, i, j)
+        assert restante == pytest.approx(1.0 / (1.0 - P_REF[i - 1, i - 1]))
+        assert restante + apos == pytest.approx(M[i - 1, j - 1], abs=1e-10)
+
+
+def test_decomposicao_empirica_feita_a_mao():
+    # série [1, 1, 2, 4, 4, 1] (sem lacunas)
+    #  1->4: t=0 sai em t=2 (2) e chega em t=3 (+1); t=1 sai em 2 (1) +1
+    #  4->1: t=3 sai em t=5 (2), chega no mesmo passo (+0); t=4: (1) + 0
+    se = np.array([202001 + k for k in range(6)])
+    niveis = np.array([1, 1, 2, 4, 4, 1], dtype=float)
+    rest, apos = etapa5.decompor_passagem_empirica(se, niveis, 1, 4)
+    assert sorted(zip(rest.tolist(), apos.tolist())) == [(1, 1), (2, 1)]
+    rest, apos = etapa5.decompor_passagem_empirica(se, niveis, 4, 1)
+    assert sorted(zip(rest.tolist(), apos.tolist())) == [(1, 0), (2, 0)]
+    for i, j in ((1, 4), (4, 1)):
+        rest, apos = etapa5.decompor_passagem_empirica(se, niveis, i, j)
+        assert sorted((rest + apos).tolist()) == mk.primeira_passagem_empirica(se, niveis, i, j).tolist()
+
+
+def test_duracao_1_com_ic_de_wilson():
+    r = etapa5.analisar(P_REF, {
+        **EMPIRICOS_VAZIOS,
+        "corridas": {1: np.array([1, 1, 3, 5]), 2: np.array([], dtype=int),
+                     3: np.array([2]), 4: np.array([1])},
+    })
+    df = etapa5.tabela_duracao_1({"serra": r}).set_index("nivel")
+    assert df.loc[1, "n_duracao_1"] == 2 and df.loc[1, "freq_observada"] == pytest.approx(0.5)
+    assert df.loc[1, "ic95_inf"] < 0.5 < df.loc[1, "ic95_sup"]
+    assert df.loc[1, "prob_geometrica"] == pytest.approx(0.10)
+    assert df.loc[2, "n_corridas"] == 0 and df.loc[2, "geometrica_dentro_ic"] is None
+
+
+def test_sobrevivencia_empirica():
+    s = etapa5.sobrevivencia_empirica([1, 2, 2, 4], np.arange(1, 6))
+    np.testing.assert_allclose(s, [1.0, 0.75, 0.25, 0.25, 0.0])
+
+
+def test_simulacao_preserva_segmentos_e_inicios():
+    # lacuna entre 202004 e 202006 e nível nulo em 202008
+    se = np.array([202001, 202002, 202003, 202004, 202006, 202007, 202008, 202009])
+    niveis = np.array([4, 4, 1, 2, 3, 3, np.nan, 2])
+    segs = etapa5.posicoes_segmentos(se, niveis)
+    assert [s.tolist() for s in segs] == [[0, 1, 2, 3], [4, 5], [7]]
+
+    # cadeia determinística 1->2->3->4->1: a simulação é previsível
+    P_ciclo = np.roll(np.eye(4), 1, axis=1)
+    sim = etapa5.simular_niveis(P_ciclo, niveis, segs, np.random.default_rng(2026))
+    np.testing.assert_array_equal(sim[[0, 1, 2, 3]], [4, 1, 2, 3])
+    np.testing.assert_array_equal(sim[[4, 5, 7]], [3, 4, 2])
+    assert np.isnan(sim[6])
+    assert [len(s) for s in mk.segmentos(se, sim)] == [len(s) for s in mk.segmentos(se, niveis)]
+# [/IA]

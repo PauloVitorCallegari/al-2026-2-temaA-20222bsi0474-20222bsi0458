@@ -153,6 +153,21 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
+## Registro 13 — Etapa 5: diagnóstico de onde a cadeia de 1ª ordem se ajusta mal
+- **Data:** 08/12/2026
+- **Ferramenta / Modelo:** Claude Opus 5.5 (Claude Code)
+- **Etapa / Seção:** Etapa 5 / `src/etapa5.py` (bloco "5. Diagnóstico do ajuste", coluna `dp_geometrico`), `tests/test_etapa5.py` e novos artefatos em `results/`
+- **Prompt relevante (texto integral):**
+  > "voltando na etapa 5, o paulo pediu pra eu arrumar onde o modelo fica mal ajustado"
+  >
+  > (pergunta da IA: investigar no código, só texto do relatório ou os dois?) "qual voce recomendaria para o trabalho seguindo as especificacao do professor?"
+  >
+  > (pergunta da IA: em qual branch?) "Na branch etapa5"
+- **Resumo da resposta:** A IA recomendou não alterar o modelo (o enunciado pede "conservar resultados inesperados e investigá-los" e não alterar dados para obter conclusão) e sim medir o desajuste. Implementou: fração de corridas de 1 semana × `1 - p_ii` com IC de Wilson (`e5_duracao_1.csv`); DP da geométrica ao lado do DP observado (`e5_permanencia.csv`); curva de sobrevivência do nível 4 em escala log (`e5_sobrevivencia_nivel4.png`); decomposição `m_ij = 1/(1 - p_ii) + Σ_{k≠i,j} p_ik/(1 - p_ii) m_kj`, teórica e empírica (`e5_decomposicao_passagem.csv`); bootstrap paramétrico com `default_rng(2026)` e 1000 réplicas para Serra e Vitória (`e5_bootstrap_passagem.csv`); 5 testes novos.
+- **Decisão e verificação:** Pendente de revisão pela dupla (PR #8). Validado com `pytest -q` (96/96) e `python -m src.etapa5` (21/21 verificações `True`, incluindo as decomposições teórica e empírica somando `m_ij` e a média empírica). Resultados principais: no ES, `Pr(D = 1)` observada fica fora do IC de Wilson nos 4 níveis (nível 3: 0,026 × 0,413; nível 4: 0,041 × 0,107); em Serra e Vitória todos os ICs contêm a geométrica, e as médias empíricas de `m_14` e `m_41` caem dentro da faixa de 95% do bootstrap (Vitória `m_41`: 11,03 em [5,94; 38,57]).
+
+---
+
 ## Modelo para novos registros (copiar ao usar IA novamente)
 - **Data:** DD/MM/2026
 - **Ferramenta / Modelo:** [Nome e versão]

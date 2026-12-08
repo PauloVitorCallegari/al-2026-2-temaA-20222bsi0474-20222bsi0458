@@ -23,6 +23,12 @@ results/tabelas/e5_primeira_passagem_empirica.csv  tempos empíricos 1->4 e 4->1
 results/tabelas/e5_verificacoes.csv                verificações obrigatórias da etapa
 results/figuras/e5_duracoes_nivel4.png             histograma nível 4 x geométrica (P&B)
 
+Diagnóstico do ajuste (onde a cadeia de 1ª ordem falha; o modelo não é alterado):
+results/tabelas/e5_duracao_1.csv                   Pr(D = 1) observada (IC de Wilson) x 1 - p_ii
+results/tabelas/e5_decomposicao_passagem.csv       m_14 e m_41 = tempo restante em i + tempo após sair
+results/tabelas/e5_bootstrap_passagem.csv          média empírica x séries simuladas pelo P̂ (rng 2026)
+results/figuras/e5_sobrevivencia_nivel4.png        Pr(D >= d) no nível 4 x geométrica (escala log)
+
 <recorte> ∈ {serra, vitoria, es}.
 
 Uso:  python -m src.etapa5      (ou  python src/etapa5.py)
@@ -184,6 +190,9 @@ def tabela_permanencia(resultados: dict[str, dict]) -> pd.DataFrame:
                 "media_observada": stats_obs["media"],
                 "mediana_observada": stats_obs["mediana"],
                 "dp_observado": stats_obs["dp"],
+                # [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – DP da geométrica, para comparar a dispersão
+                "dp_geometrico": float(np.sqrt(r["P"][idx, idx]) / (1.0 - r["P"][idx, idx])),
+                # [/IA]
                 "diferenca_obs_menos_teo": diff,
             })
     return pd.DataFrame(linhas)
@@ -315,8 +324,290 @@ def montar_verificacoes(resultados: dict[str, dict]) -> pd.DataFrame:
             f"mín permanência = {r['permanencia_teorica'].min():.4f}; mín M = {r['M_sistemas'].min():.4f}",
         ))
     return pd.DataFrame(itens, columns=["verificacao", "ok", "detalhe"])
+# [/IA]
 
 
+# [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – Etapa 5: diagnóstico de onde a cadeia de 1ª ordem se ajusta mal
+# ---------------------------------------------------------------------------
+# 5. Diagnóstico do ajuste
+# ---------------------------------------------------------------------------
+# O modelo NÃO é alterado aqui. As funções abaixo medem onde a cadeia
+# homogênea de 1ª ordem deixa de descrever os dados:
+#   * corridas de 1 semana (a geométrica prevê Pr(D = 1) = 1 - p_ii);
+#   * dispersão das corridas (DP da geométrica = sqrt(p_ii) / (1 - p_ii));
+#   * curva de sobrevivência Pr(D >= d) do nível 4 contra p_44^(d-1);
+#   * decomposição m_ij = 1/(1 - p_ii) + sum_{k != i, j} p_ik/(1 - p_ii) m_kj
+#     (tempo restante em i + tempo após sair de i), teórica e empírica;
+#   * bootstrap paramétrico: a média empírica de primeira passagem é
+#     compatível com séries simuladas pelo próprio P̂?
+
+N_BOOTSTRAP = 1000
+RECORTES_BOOTSTRAP = ("serra", "vitoria")
+
+
+def series_por_recorte(municipios: pd.DataFrame) -> dict[str, list[pd.DataFrame]]:
+    """Séries tratadas de cada recorte (o ES é a lista das 78 séries municipais)."""
+    todas = {int(g): dados.carregar_serie(int(g)) for g in municipios["geocode"]}
+    return {
+        "serra": [todas[dados.SERRA]],
+        "vitoria": [todas[dados.ESCOLHIDO]],
+        "es": list(todas.values()),
+    }
+
+
+def tabela_duracao_1(resultados: dict[str, dict]) -> pd.DataFrame:
+    """Fração de corridas completas com 1 semana x Pr(D = 1) = 1 - p_ii, com IC de Wilson 95%."""
+    linhas = []
+    for chave, r in resultados.items():
+        for idx, nivel in enumerate(dados.NIVEIS):
+            duracoes = np.asarray(r["corridas"][nivel], dtype=int)
+            n = len(duracoes)
+            k = int(np.sum(duracoes == 1))
+            prob_geo = 1.0 - float(r["P"][idx, idx])
+            ic_inf, ic_sup = mk.ic_wilson(k, n) if n > 0 else (np.nan, np.nan)
+            linhas.append({
+                "recorte": chave,
+                "nivel": nivel,
+                "n_corridas": n,
+                "n_duracao_1": k,
+                "freq_observada": k / n if n > 0 else np.nan,
+                "ic95_inf": ic_inf,
+                "ic95_sup": ic_sup,
+                "prob_geometrica": prob_geo,
+                "geometrica_dentro_ic": bool(ic_inf <= prob_geo <= ic_sup) if n > 0 else None,
+            })
+    return pd.DataFrame(linhas)
+
+
+def sobrevivencia_empirica(duracoes, d_vals) -> np.ndarray:
+    """Pr(D >= d) estimada pela fração de corridas com duração >= d."""
+    duracoes = np.asarray(duracoes, dtype=int)
+    return np.array([np.mean(duracoes >= d) for d in d_vals])
+
+
+def figura_sobrevivencia_nivel4(resultados: dict[str, dict], caminho: Path) -> None:
+    """Sobrevivência das corridas no nível 4 x geométrica, em escala log (P&B, 300 DPI).
+
+    Na escala log, a geométrica Pr(D >= d) = p_44^(d-1) é uma reta; desvios
+    da reta mostram onde a hipótese de 1ª ordem falha. Funciona também com
+    poucas corridas, ao contrário do histograma.
+    """
+    fig, eixos = plt.subplots(1, len(resultados), figsize=(12.0, 3.9), sharey=True)
+    for ax, (chave, r) in zip(eixos, resultados.items()):
+        duracoes = np.asarray(r["corridas"][4], dtype=int)
+        p44 = float(r["P"][3, 3])
+        d_vals = np.arange(1, int(duracoes.max()) + 1)
+        ax.step(d_vals, sobrevivencia_empirica(duracoes, d_vals), where="post",
+                color="black", linewidth=1.3, label="Corridas observadas")
+        ax.plot(d_vals, p44 ** (d_vals - 1), color="black", linestyle="--",
+                linewidth=1.1, label="Geométrica do modelo")
+        ax.set_yscale("log")
+        ax.set_xlabel("Duração d da corrida no nível 4 (semanas)")
+        ax.set_title(f"{RECORTES[chave]} (n = {len(duracoes)}; p̂₄₄ = {p44:.3f})", fontsize=8.8)
+        ax.grid(color="0.85", linewidth=0.6, which="both")
+        ax.set_axisbelow(True)
+    eixos[0].set_ylabel("Pr(duração ≥ d)")
+    eixos[-1].legend(frameon=True, fontsize=8, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(caminho, dpi=300)
+    plt.close(fig)
+
+
+def decompor_m_teorico(P: np.ndarray, M: np.ndarray, i: int, j: int) -> tuple[float, float]:
+    """m_ij = 1/(1 - p_ii) + sum_{k != i, j} p_ik/(1 - p_ii) m_kj (níveis i, j em 1..4).
+
+    Vem da equação de primeira passagem m_ij = 1 + sum_{k != j} p_ik m_kj,
+    isolando o termo k = i. A 1ª parcela é o tempo médio até sair de i
+    (incluindo o passo de saída); a 2ª, o tempo médio de lá até j.
+    """
+    a, b = i - 1, j - 1
+    saida = 1.0 - P[a, a]
+    restante = 1.0 / saida
+    apos = sum(P[a, k] / saida * M[k, b] for k in range(P.shape[0]) if k not in (a, b))
+    return float(restante), float(apos)
+
+
+def decompor_passagem_empirica(se, niveis, i: int, j: int) -> tuple[np.ndarray, np.ndarray]:
+    """Separa cada tempo empírico de i a j em (tempo até sair de i) + (tempo após sair).
+
+    Usa exatamente as mesmas observações de mk.primeira_passagem_empirica
+    (cada semana em i que alcança j dentro do segmento): a soma das duas
+    parcelas reproduz, observação a observação, aqueles tempos.
+    """
+    restante, apos = [], []
+    for seg in mk.segmentos(se, niveis):
+        proximo_j, proxima_saida = None, None
+        for t in range(len(seg) - 1, -1, -1):
+            if seg[t] == i and proximo_j is not None:
+                # como j != i, há uma saída de i em ou antes de proximo_j
+                restante.append(proxima_saida - t)
+                apos.append(proximo_j - proxima_saida)
+            if seg[t] == j:
+                proximo_j = t
+            if seg[t] != i:
+                proxima_saida = t
+    return np.array(restante, dtype=int), np.array(apos, dtype=int)
+
+
+def tabela_decomposicao(resultados: dict[str, dict], series: dict[str, list[pd.DataFrame]]) -> pd.DataFrame:
+    linhas = []
+    for chave, r in resultados.items():
+        for i, j in PARES_EMPIRICOS:
+            teo_rest, teo_apos = decompor_m_teorico(r["P"], r["M_sistemas"], i, j)
+            partes = [decompor_passagem_empirica(s["SE"].to_numpy(), s["nivel"].to_numpy(), i, j)
+                      for s in series[chave]]
+            emp_rest = np.concatenate([p[0] for p in partes])
+            emp_apos = np.concatenate([p[1] for p in partes])
+            linhas.append({
+                "recorte": chave,
+                "de": i,
+                "para": j,
+                "n_observacoes": len(emp_rest),
+                "teorico_restante_em_i": teo_rest,
+                "empirico_restante_em_i": float(emp_rest.mean()) if len(emp_rest) else np.nan,
+                "teorico_apos_sair_de_i": teo_apos,
+                "empirico_apos_sair_de_i": float(emp_apos.mean()) if len(emp_apos) else np.nan,
+                "teorico_total_m_ij": float(r["M_sistemas"][i - 1, j - 1]),
+                "empirico_total": float((emp_rest + emp_apos).mean()) if len(emp_rest) else np.nan,
+            })
+    return pd.DataFrame(linhas)
+
+
+def posicoes_segmentos(se, niveis) -> list[np.ndarray]:
+    """Posições (no array da série) de cada segmento, pela mesma regra de mk.segmentos."""
+    idx = np.array([mk.indice_semana(s) for s in se], dtype=int)
+    niveis = np.asarray(niveis, dtype=float)
+    segmentos, atual, anterior = [], [], None
+    for pos in np.argsort(idx, kind="stable"):
+        if np.isnan(niveis[pos]):
+            anterior = None
+            continue
+        if anterior is None or idx[pos] - anterior != 1:
+            if atual:
+                segmentos.append(np.array(atual))
+            atual = []
+        atual.append(pos)
+        anterior = idx[pos]
+    if atual:
+        segmentos.append(np.array(atual))
+    return segmentos
+
+
+def simular_niveis(P: np.ndarray, niveis, segmentos: list[np.ndarray],
+                   rng: np.random.Generator) -> np.ndarray:
+    """Série simulada pela cadeia P com os mesmos segmentos (lacunas nos mesmos
+    lugares) e o mesmo nível observado no início de cada segmento."""
+    acumulada = np.cumsum(np.asarray(P, dtype=float), axis=1)
+    acumulada[:, -1] = 1.0
+    simulado = np.full(len(niveis), np.nan)
+    for seg in segmentos:
+        estado = int(niveis[seg[0]])
+        simulado[seg[0]] = estado
+        for pos, u in zip(seg[1:], rng.random(len(seg) - 1)):
+            estado = int(np.searchsorted(acumulada[estado - 1], u, side="right")) + 1
+            simulado[pos] = estado
+    return simulado
+
+
+def bootstrap_passagem(P: np.ndarray, serie: pd.DataFrame, n_rep: int,
+                       rng: np.random.Generator) -> dict[tuple[int, int], np.ndarray]:
+    """Média empírica de primeira passagem em n_rep séries simuladas pelo próprio P̂.
+
+    Mostra a distribuição do estimador empírico SE o modelo fosse verdadeiro,
+    com o mesmo tamanho de série, as mesmas lacunas e a mesma regra de
+    censura. Se a média observada cai fora dela, a diferença não é só ruído.
+    Uma réplica em que a série simulada nunca vai de i a j fica como NaN e é
+    excluída dos quantis (o total excluído vai para n_replicas_validas).
+    """
+    se = serie["SE"].to_numpy()
+    niveis = serie["nivel"].to_numpy(dtype=float)
+    segmentos = posicoes_segmentos(se, niveis)
+    medias = {par: np.full(n_rep, np.nan) for par in PARES_EMPIRICOS}
+    for b in range(n_rep):
+        simulado = simular_niveis(P, niveis, segmentos, rng)
+        for i, j in PARES_EMPIRICOS:
+            tempos = mk.primeira_passagem_empirica(se, simulado, i, j)
+            if len(tempos) > 0:
+                medias[(i, j)][b] = tempos.mean()
+    return medias
+
+
+def tabela_bootstrap(resultados: dict[str, dict], series: dict[str, list[pd.DataFrame]],
+                     n_rep: int = N_BOOTSTRAP) -> pd.DataFrame:
+    rng = np.random.default_rng(dados.SEMENTE)
+    linhas = []
+    for chave in RECORTES_BOOTSTRAP:
+        r = resultados[chave]
+        medias = bootstrap_passagem(r["P"], series[chave][0], n_rep, rng)
+        for i, j in PARES_EMPIRICOS:
+            sim = medias[(i, j)][~np.isnan(medias[(i, j)])]
+            obs = float(np.mean(r["passagens"][(i, j)]))
+            q_inf, q_sup = np.quantile(sim, [0.025, 0.975])
+            linhas.append({
+                "recorte": chave,
+                "de": i,
+                "para": j,
+                "teorico_m_ij": float(r["M_sistemas"][i - 1, j - 1]),
+                "media_observada": obs,
+                "n_replicas": n_rep,
+                "n_replicas_validas": len(sim),
+                "media_simulada": float(sim.mean()),
+                "q025_simulado": float(q_inf),
+                "q975_simulado": float(q_sup),
+                "observado_dentro_95": bool(q_inf <= obs <= q_sup),
+            })
+    return pd.DataFrame(linhas)
+
+
+def montar_verificacoes_diagnostico(df_decomp: pd.DataFrame, resultados: dict[str, dict]) -> pd.DataFrame:
+    itens = []
+    for _, d in df_decomp.iterrows():
+        nome = f"{RECORTES[d['recorte']]} m_{d['de']}{d['para']}"
+        erro_teo = abs(d["teorico_restante_em_i"] + d["teorico_apos_sair_de_i"] - d["teorico_total_m_ij"])
+        itens.append((
+            f"{nome}: decomposição teórica soma m_ij até {TOL_VERIFICACAO:g}",
+            erro_teo <= TOL_VERIFICACAO,
+            f"|restante + após - m_ij| = {erro_teo:.2e}",
+        ))
+        media_emp = float(np.mean(resultados[d["recorte"]]["passagens"][(d["de"], d["para"])]))
+        erro_emp = abs(d["empirico_total"] - media_emp)
+        itens.append((
+            f"{nome}: decomposição empírica reproduz a média empírica de primeira passagem",
+            erro_emp <= TOL_VERIFICACAO and d["n_observacoes"] == len(resultados[d["recorte"]]["passagens"][(d["de"], d["para"])]),
+            f"|restante + após - média| = {erro_emp:.2e}; n = {d['n_observacoes']}",
+        ))
+    return pd.DataFrame(itens, columns=["verificacao", "ok", "detalhe"])
+
+
+def diagnosticar(resultados: dict[str, dict], municipios: pd.DataFrame,
+                 tab: Path, fig: Path) -> pd.DataFrame:
+    """Gera tabelas e figura de diagnóstico e devolve as verificações correspondentes."""
+    series = series_por_recorte(municipios)
+    df_d1 = tabela_duracao_1(resultados)
+    df_decomp = tabela_decomposicao(resultados, series)
+    df_boot = tabela_bootstrap(resultados, series)
+
+    df_d1.to_csv(tab / "e5_duracao_1.csv", index=False, float_format="%.6f")
+    df_decomp.to_csv(tab / "e5_decomposicao_passagem.csv", index=False, float_format="%.6f")
+    df_boot.to_csv(tab / "e5_bootstrap_passagem.csv", index=False, float_format="%.6f")
+    figura_sobrevivencia_nivel4(resultados, fig / "e5_sobrevivencia_nivel4.png")
+
+    print("  Diagnóstico do ajuste:")
+    for _, d in df_d1.iterrows():
+        print(f"    {RECORTES[d['recorte']]} nível {d['nivel']}: Pr(D=1) obs. {d['freq_observada']:.3f} "
+              f"[{d['ic95_inf']:.3f}; {d['ic95_sup']:.3f}] x geom. {d['prob_geometrica']:.3f} (n = {d['n_corridas']})")
+    for _, d in df_decomp.iterrows():
+        print(f"    {RECORTES[d['recorte']]} m_{d['de']}{d['para']}: restante em i {d['empirico_restante_em_i']:.2f} "
+              f"(teo. {d['teorico_restante_em_i']:.2f}) + após sair {d['empirico_apos_sair_de_i']:.2f} "
+              f"(teo. {d['teorico_apos_sair_de_i']:.2f})")
+    for _, b in df_boot.iterrows():
+        print(f"    {RECORTES[b['recorte']]} m_{b['de']}{b['para']}: obs. {b['media_observada']:.2f}; "
+              f"simulado 95% [{b['q025_simulado']:.2f}; {b['q975_simulado']:.2f}]")
+    return montar_verificacoes_diagnostico(df_decomp, resultados)
+# [/IA]
+
+
+# [IA] Gemini (Antigravity) – 07/12/2026 – Etapa 5 (continuação): execução
 # ---------------------------------------------------------------------------
 # Execução
 # ---------------------------------------------------------------------------
@@ -365,7 +656,10 @@ def main() -> None:
             f"m_41 = {M[3, 0]:.2f} (emp. {t41['media']:.2f}, n={t41['n']}, cens={r['censuradas'][(4, 1)]})"
         )
 
-    verificacoes = montar_verificacoes(resultados)
+    # [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – inclui o diagnóstico do ajuste
+    verificacoes_diag = diagnosticar(resultados, municipios, tab, fig)
+    verificacoes = pd.concat([montar_verificacoes(resultados), verificacoes_diag], ignore_index=True)
+    # [/IA]
     verificacoes.to_csv(tab / "e5_verificacoes.csv", index=False)
     for _, v in verificacoes.iterrows():
         print(f"  [{'OK' if v['ok'] else 'FALHOU'}] {v['verificacao']} – {v['detalhe']}")
