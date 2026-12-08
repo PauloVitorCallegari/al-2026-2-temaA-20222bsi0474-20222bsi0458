@@ -19,6 +19,7 @@ M_JJ_REF = np.array([2.004128, 4.855455, 5.743011, 8.267802])
 EMPIRICOS_VAZIOS = {
     "corridas": {k: np.array([], dtype=int) for k in (1, 2, 3, 4)},
     "passagens": {(1, 4): np.array([], dtype=int), (4, 1): np.array([], dtype=int)},
+    "censuradas": {(1, 4): 0, (4, 1): 0},
 }
 
 
@@ -49,13 +50,13 @@ def test_extrair_empiricos_serie_sintetica_e_separacao_por_municipio():
     Município A: [1, 1, 4, 4, 1, 2, 4, 1] (SE 202001..202008)
       - corridas completas (exclui primeira e última):
         (4, dur=2), (1, dur=1), (2, dur=1), (4, dur=1)
-      - primeira passagem 1->4: t=0->2 (2), t=1->2 (1), t=4->6 (2) => [1, 2, 2]
-      - primeira passagem 4->1: t=2->4 (2), t=3->4 (1), t=6->7 (1) => [1, 1, 2]
+      - primeira passagem 1->4: t=0->2 (2), t=1->2 (1), t=4->6 (2) => [1, 2, 2] (t=7 censurada)
+      - primeira passagem 4->1: t=2->4 (2), t=3->4 (1), t=6->7 (1) => [1, 1, 2] (0 censuradas)
 
     Município B: [4, 4, 4, 1] (SE 202001..202004)
       - corridas completas: nenhuma (só primeira e última, ambas censuradas)
-      - primeira passagem 1->4: nenhuma (1 só aparece no fim)
-      - primeira passagem 4->1: t=0->3 (3), t=1->3 (2), t=2->3 (1) => [1, 2, 3]
+      - primeira passagem 1->4: nenhuma (t=3 censurada)
+      - primeira passagem 4->1: t=0->3 (3), t=1->3 (2), t=2->3 (1) => [1, 2, 3] (0 censuradas)
     """
     serie_a = pd.DataFrame({
         "SE": [202001 + k for k in range(8)],
@@ -75,6 +76,8 @@ def test_extrair_empiricos_serie_sintetica_e_separacao_por_municipio():
 
     assert sorted(emp["passagens"][(1, 4)].tolist()) == [1, 2, 2]
     assert sorted(emp["passagens"][(4, 1)].tolist()) == [1, 1, 1, 2, 2, 3]
+    assert emp["censuradas"][(1, 4)] == 2
+    assert emp["censuradas"][(4, 1)] == 0
 
 
 def test_tabelas_e_verificacoes_etapa5():
@@ -89,6 +92,7 @@ def test_tabelas_e_verificacoes_etapa5():
             (1, 4): np.array([10, 20, 30]),
             (4, 1): np.array([5, 15]),
         },
+        "censuradas": {(1, 4): 5, (4, 1): 0},
     }
     r = etapa5.analisar(P_REF, emp)
     resultados = {"serra": r}
@@ -116,6 +120,7 @@ def test_tabelas_e_verificacoes_etapa5():
     df_emp = etapa5.tabela_primeira_passagem_empirica(resultados)
     assert len(df_emp) == 2
     linha_14 = df_emp[(df_emp["de"] == 1) & (df_emp["para"] == 4)].iloc[0]
+    assert linha_14["n_censuradas"] == 5
     assert linha_14["media_observada"] == pytest.approx(20.0)
     assert linha_14["teorico_m_ij"] == pytest.approx(46.873065, abs=1e-6)
 # [/IA]

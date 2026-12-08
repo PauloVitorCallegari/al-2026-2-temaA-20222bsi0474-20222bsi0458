@@ -6,7 +6,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 1 — Template do relatório no Google Docs
 - **Data:** 24–25/11/2026
-- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Ferramenta / Modelo:** Gemini (Antigravity)
 - **Etapa / Seção:** Relatório (estrutura inicial / Seção 10)
 - **Prompt relevante (texto integral):**
   > "Preciso de ajuda para fazer um trabalho de Algebra Linear que estou fazendo em dupla, por enquanto me ajude com o template do relatorio, preciso que deixe meu documento do google igual ao template fornecido para seguir as regras do trabalho"
@@ -18,7 +18,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 2 — Planejamento da estrutura do repositório e base inicial
 - **Data:** 26–29/11/2026
-- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Ferramenta / Modelo:** Gemini (Antigravity)
 - **Etapa / Seção:** Organização do repositório / Etapa 1 (Aquisição)
 - **Prompt relevante (texto integral):**
   > "me fale como ficara a estrutura do projeto, quero fazer manualmente cada arquivo"
@@ -91,7 +91,7 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ## Registro 8 — Etapa 3: distribuição estacionária, primitividade e frequência empírica
 - **Data:** 05/12/2026
-- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
+- **Ferramenta / Modelo:** Gemini (Antigravity)
 - **Etapa / Seção:** Etapa 3 / `src/etapa3.py`, `tests/test_etapa3.py` e revisão dos artefatos gerados
 - **Prompt relevante (texto integral):**
   > "certo, podemos ir para a etapa3"
@@ -130,9 +130,26 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 - **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Etapa 5 / `src/etapa5.py`, `tests/test_etapa5.py` e revisão dos artefatos gerados
 - **Prompt relevante (texto integral):**
-  > "Implemente a Etapa 5 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa5.py` e `tests/test_etapa5.py`, seguindo o mesmo estilo enxuto, claro (nível graduação) e 100% offline de `src/etapa2.py` e `src/etapa3.py`, reutilizando as funções do Bloco D já existentes em `src/markov.py` e `src/dados.py`. Requisitos obrigatórios da Etapa 5 (para Serra, Vitória e ES agregado): 1. Permanência média teórica `1 / (1 - p_ii)` (`mk.permanencia_media`) comparada às durações observadas das corridas completas (`mk.corridas_completas`, excluindo corridas censuradas pelo início, fim ou lacunas)... 2. Para o nível 4, comparar o histograma empírico das durações das corridas com a distribuição geométrica implicada pelo modelo (`mk.pmf_geometrica`)... 3. Montar a matriz de tempos médios de primeira passagem `M = (m_ij)` pelos dois caminhos independentes: quatro sistemas lineares 3×3 (`mk.primeira_passagem_sistemas`) e matriz fundamental `Z = (I - P + 1π)^(-1)` (`mk.primeira_passagem_Z`)... 4. Conferir a fórmula de Kac (`m_jj == 1 / pi_j`) com tolerância 10^-10... 5. Calcular nos dados os tempos empíricos de primeira passagem de 1 para 4 e de 4 para 1 (`mk.primeira_passagem_empirica`)... 6. Gerar `results/tabelas/e5_verificacoes.csv`..."*
-- **Resumo da resposta:** Implementação de `src/etapa5.py` (permanência teórica × corridas completas extraídas município a município, histograma × distribuição geométrica no nível 4 em `e5_duracoes_nivel4.png`, matriz `M` por sistemas 3×3 e por matriz fundamental `Z`, verificação da fórmula de Kac e tempos empíricos `1→4` e `4→1`) e de 3 testes unitários em `tests/test_etapa5.py`, seguidos de revisão dos 9 artefatos gerados em `results/`.
-- **Decisão e verificação:** Aceito após revisão manual no VS Code; validado com `pytest -q` (91/91 testes passando, incluindo `m_14`, `m_41` e `m_jj` da Tabela 1 em `test_etapa5.py`) e `python -m src.etapa5` (9/9 verificações `True` em `results/tabelas/e5_verificacoes.csv`, erro de Kac ≤ `2,84e-14`, discrepância sistemas 3×3 × `Z` ≤ `1,71e-13` e `m_i4` coincidindo com `t` da Etapa 6).
+  > Implemente a Etapa 5 do Trabalho Prático (Tema A – Álgebra Linear) criando `src/etapa5.py` e `tests/test_etapa5.py`, seguindo o mesmo estilo enxuto, claro (nível graduação) e 100% offline de `src/etapa2.py` e `src/etapa3.py`, reutilizando as funções do Bloco D já existentes em `src/markov.py` e `src/dados.py`.
+  >
+  > Requisitos obrigatórios da Etapa 5 (para Serra, Vitória e ES agregado):
+  > 1. Permanência média teórica `1 / (1 - p_ii)` (`mk.permanencia_media`) comparada às durações observadas das corridas completas (`mk.corridas_completas`, excluindo corridas censuradas pelo início, fim ou lacunas), registrando quantidade de corridas, média, mediana e desvio-padrão em cada nível. No ES agregado, extrair as corridas município a município e concatenar os arrays (nunca concatenar séries de municípios diferentes antes de extrair corridas).
+  > 2. Para o nível 4, comparar o histograma empírico das durações das corridas com a distribuição geométrica implicada pelo modelo (`mk.pmf_geometrica`), salvando tabela com as frequências observadas × teóricas e a figura `results/figuras/e5_duracoes_nivel4.png` (300 DPI, 100% legível em impressão preto e branco com barras/linhas/marcadores distintos).
+  > 3. Montar a matriz de tempos médios de primeira passagem `M = (m_ij)` pelos dois caminhos independentes:
+  >    - quatro sistemas lineares 3×3 (`mk.primeira_passagem_sistemas`);
+  >    - matriz fundamental `Z = (I - P + 1π)^(-1)` (`mk.primeira_passagem_Z`).
+  >    Salvar as matrizes `M` com no máximo 6 casas decimais e registrar a discrepância máxima entre os dois métodos.
+  > 4. Conferir a fórmula de Kac (`m_jj == 1 / pi_j`) com tolerância 10^-10 nos três recortes.
+  > 5. Calcular nos dados os tempos empíricos de primeira passagem de 1 para 4 e de 4 para 1 (`mk.primeira_passagem_empirica`, também calculando município a município no ES agregado) e compará-los com `m_14` e `m_41` (com número de observações, média, mediana e desvio-padrão).
+  > 6. Gerar `results/tabelas/e5_verificacoes.csv` verificando: fórmula de Kac até 10^-10, concordância entre `M` por sistemas lineares e por matriz fundamental `Z` até 10^-10, e positividade das permanências/tempos médios.
+  >
+  > Testes (`tests/test_etapa5.py`):
+  > - Reproduzir `m_14`, `m_41` e `m_jj = 1/pi_j` da Tabela 1 (`P_ref`) com erro absoluto < 10^-6.
+  > - Testar concordância entre `primeira_passagem_sistemas` e `primeira_passagem_Z`, fórmula de Kac até 10^-10, permanência média e corridas/tempos empíricos em série sintética pequena construída à mão, além de `montar_verificacoes`.
+  >
+  > Mantenha marcação `# [IA] ... # [/IA]` nos dois arquivos, evite artifícios desnecessários de Python e rode `pytest -q` e `python -m src.etapa5` ao final para conferir os resultados gerados.
+- **Resumo da resposta:** Implementação de `src/etapa5.py` (permanência teórica × corridas completas extraídas município a município, histograma × distribuição geométrica no nível 4 em `e5_duracoes_nivel4.png`, matriz `M` por sistemas 3×3 e por matriz fundamental `Z`, verificação da fórmula de Kac e tempos empíricos `1→4` e `4→1` com contagem `n_censuradas`) e de 3 testes unitários em `tests/test_etapa5.py`, seguidos de revisão dos 9 artefatos gerados em `results/` e ajustes após revisão do PR #8.
+- **Decisão e verificação:** Aceito após revisão da dupla (PR #8); validado com `pytest -q` (91/91 testes passando, incluindo `m_14`, `m_41`, `m_jj` da Tabela 1 e contagem de censuradas em `test_etapa5.py`) e `python -m src.etapa5` (9/9 verificações `True` em `results/tabelas/e5_verificacoes.csv`, erro de Kac ≤ `2,84e-14` e discrepância sistemas 3×3 × `Z` ≤ `1,71e-13`).
 
 ---
 

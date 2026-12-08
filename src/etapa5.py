@@ -76,10 +76,13 @@ def extrair_empiricos_series(series: list[pd.DataFrame]) -> dict:
     """Extrai corridas completas e tempos de primeira passagem série a série.
 
     Cada série municipal é processada separadamente para que nenhuma corrida ou
-    passagem atravesse a fronteira entre municípios diferentes.
+    passagem atravesse a fronteira entre municípios diferentes. Também conta
+    quantas ocorrências do nível de origem ficam censuradas (não alcançam o
+    alvo antes do fim do segmento).
     """
     corridas_por_nivel = {k: [] for k in dados.NIVEIS}
     passagens = {par: [] for par in PARES_EMPIRICOS}
+    censuradas = {par: 0 for par in PARES_EMPIRICOS}
 
     for serie in series:
         se = serie["SE"].to_numpy()
@@ -90,10 +93,12 @@ def extrair_empiricos_series(series: list[pd.DataFrame]) -> dict:
             if len(corridas[k]) > 0:
                 corridas_por_nivel[k].append(corridas[k])
 
+        niveis_float = np.asarray(niveis, dtype=float)
         for i, j in PARES_EMPIRICOS:
             tempos = mk.primeira_passagem_empirica(se, niveis, i, j)
             if len(tempos) > 0:
                 passagens[(i, j)].append(tempos)
+            censuradas[(i, j)] += int(np.sum(niveis_float == i)) - len(tempos)
 
     corridas_concat = {
         k: (np.concatenate(v) if v else np.array([], dtype=int))
@@ -103,7 +108,11 @@ def extrair_empiricos_series(series: list[pd.DataFrame]) -> dict:
         par: (np.concatenate(v) if v else np.array([], dtype=int))
         for par, v in passagens.items()
     }
-    return {"corridas": corridas_concat, "passagens": passagens_concat}
+    return {
+        "corridas": corridas_concat,
+        "passagens": passagens_concat,
+        "censuradas": censuradas,
+    }
 
 
 def coletar_empiricos(municipios: pd.DataFrame) -> dict[str, dict]:
@@ -149,6 +158,7 @@ def analisar(P: np.ndarray, empiricos: dict) -> dict:
         "max_diff_M": max_diff_M,
         "corridas": empiricos["corridas"],
         "passagens": empiricos["passagens"],
+        "censuradas": empiricos.get("censuradas", {par: 0 for par in PARES_EMPIRICOS}),
     }
 
 
@@ -231,6 +241,7 @@ def tabela_primeira_passagem_empirica(resultados: dict[str, dict]) -> pd.DataFra
                 "para": j,
                 "teorico_m_ij": teo,
                 "n_observacoes": stats_obs["n"],
+                "n_censuradas": int(r["censuradas"][(i, j)]),
                 "media_observada": stats_obs["media"],
                 "mediana_observada": stats_obs["mediana"],
                 "dp_observado": stats_obs["dp"],
@@ -350,8 +361,8 @@ def main() -> None:
         t41 = resumo_amostra(r["passagens"][(4, 1)])
         print(
             f"  {RECORTES[chave]}: perm. teo. = {np.round(r['permanencia_teorica'], 2)}; "
-            f"m_14 = {M[0, 3]:.2f} (emp. {t14['media']:.2f}, n={t14['n']}); "
-            f"m_41 = {M[3, 0]:.2f} (emp. {t41['media']:.2f}, n={t41['n']})"
+            f"m_14 = {M[0, 3]:.2f} (emp. {t14['media']:.2f}, n={t14['n']}, cens={r['censuradas'][(1, 4)]}); "
+            f"m_41 = {M[3, 0]:.2f} (emp. {t41['media']:.2f}, n={t41['n']}, cens={r['censuradas'][(4, 1)]})"
         )
 
     verificacoes = montar_verificacoes(resultados)
