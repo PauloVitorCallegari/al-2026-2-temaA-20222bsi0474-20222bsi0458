@@ -245,20 +245,9 @@ Este arquivo documenta integralmente os prompts relevantes, resumos das resposta
 
 ---
 
-## Registro 15 — Redação das Seções 4.1, 4.3, 4.5 e 4.7 e inserção de tabelas/figuras no relatório (Google Docs)
-- **Data:** 07/12/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
-- **Etapa / Seção:** Relatório no Google Docs / Tabela 1 (Seção 3.1), Seções 4.1, 4.3, 4.5 e 4.7, Lista de Figuras e Lista de Tabelas
-- **Prompt relevante (texto integral):**
-  > "Certo, preciso que agora você faça o relatorio(colocar os resultados(figuras e tabelas) siga o pdf do professor sobre o trabalho, porém só faça analise das etapas que eu fiquei responsavel(1,3,5 e 7) o resto das etapas o ryan irá fazer"
-- **Resumo da resposta:** Preenchimento no Google Docs da Tabela 1 (conferência do Canal 2 — 20 semanas sorteadas), redação das Seções 4.1 (Etapa 1), 4.3 (Etapa 3), 4.5 (Etapa 5, incluindo os pontos da revisão do PR #8) e 4.7 (Etapa 7) com os cinco elementos obrigatórios (objetivo, procedimento, resultado, verificação e interpretação), inserção das Tabelas 2, 4, 6, 7, 8 e 10 lidas diretamente dos CSVs em `results/` e das Figuras 1, 2, 4, 6 e 9 em 300 DPI, além da atualização da numeração na Lista de Figuras e Lista de Tabelas preservando intactas as seções das Etapas 2, 4, 6 e 8.
-- **Decisão e verificação:** Aceito com revisão pela dupla no Google Docs; todos os valores numéricos foram gerados diretamente a partir dos CSVs de `results/` e conferidos contra as saídas de `src/etapa1.py`, `src/etapa3.py`, `src/etapa5.py` e `src/etapa7.py`, com verificação do sumário e das imagens embutidas.
-
----
-
-## Registro 16 — Script orquestrador `run_all.py` e documentação `README.md`
+## Registro 15 — Script orquestrador `run_all.py` e documentação `README.md`
 - **Data:** 08/12/2026
-- **Ferramenta / Modelo:** Gemini (Antigravity)
+- **Ferramenta / Modelo:** Gemini 4 Neon (Antigravity)
 - **Etapa / Seção:** Finalização do repositório / `run_all.py` e `README.md` (Seção 11)
 - **Prompt relevante (texto integral):**
   > "certo , faça run_all.py e o readme.md para mim"
