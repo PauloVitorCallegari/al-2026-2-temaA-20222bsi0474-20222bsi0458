@@ -1,16 +1,16 @@
 verificacao,ok,detalhe,obrigatoria
-Serra: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 1.33e-15,True
-Serra: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 8.88e-16,True
-Serra: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 5.30e-14; κ₁(V) = 6.08,True
+Serra: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 8.88e-16,True
+Serra: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 4.44e-16,True
+Serra: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 3.09e-14; κ₁(V) = 6.08,True
 Serra: P̂^52 estocástica (tol. 1e-10),True,,True
 "Serra: taxa observada de convergência ≈ |λ₂| (diferença < 0,01)",True,taxa = 0.8835; |λ₂| = 0.8794,False
-Vitória: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 8.88e-16,True
-Vitória: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 3.33e-16,True
-Vitória: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 4.17e-14; κ₁(V) = 4.99,True
+Vitória: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 2.22e-15,True
+Vitória: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 1.17e-15,True
+Vitória: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 1.33e-13; κ₁(V) = 4.99,True
 Vitória: P̂^52 estocástica (tol. 1e-10),True,,True
 "Vitória: taxa observada de convergência ≈ |λ₂| (diferença < 0,01)",True,taxa = 0.9112; |λ₂| = 0.9113,False
-ES agregado: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 1.33e-15,True
-ES agregado: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 3.33e-16,True
-ES agregado: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 7.79e-14; κ₁(V) = 6.40,True
+ES agregado: soma dos autovalores = traço (tol. 1e-10),True,|Σλ - tr P̂| = 0.00e+00,True
+ES agregado: produto dos autovalores = determinante (tol. 1e-10),True,|Πλ - det P̂| = 2.22e-16,True
+ES agregado: P̂^52 por quadrados sucessivos = V Λ^52 V⁻¹ (tol. 1e-10),True,||diferença||_1 = 6.58e-14; κ₁(V) = 6.40,True
 ES agregado: P̂^52 estocástica (tol. 1e-10),True,,True
 "ES agregado: taxa observada de convergência ≈ |λ₂| (diferença < 0,01)",True,taxa = 0.8859; |λ₂| = 0.8858,False
