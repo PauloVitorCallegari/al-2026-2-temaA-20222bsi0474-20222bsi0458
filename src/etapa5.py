@@ -178,9 +178,11 @@ def tabela_permanencia(resultados: dict[str, dict]) -> pd.DataFrame:
         for idx, nivel in enumerate(dados.NIVEIS):
             stats_obs = resumo_amostra(r["corridas"][nivel])
             teo = float(r["permanencia_teorica"][idx])
+            # [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – diferença registrada sem arredondar para zero:
+            # quando nenhuma corrida censurada cai no nível, média observada = 1/(1 - p_ii) é uma
+            # identidade do estimador de máxima verossimilhança, e a diferença fica no ruído (~1e-15).
             diff = stats_obs["media"] - teo
-            if pd.notna(diff) and abs(diff) < 1e-12:
-                diff = 0.0
+            # [/IA]
             linhas.append({
                 "recorte": chave,
                 "nivel": nivel,
@@ -640,9 +642,20 @@ def main() -> None:
     df_kac = tabela_kac(resultados)
     df_emp = tabela_primeira_passagem_empirica(resultados)
 
-    df_perm.to_csv(tab / "e5_permanencia.csv", index=False, float_format="%.6f")
+    # [IA] Claude Opus 5.5 (Claude Code) – 08/12/2026 – formato por coluna: valores com 10 casas
+    # (concordam entre métodos) e erros em notação científica curta (mostram a ordem de grandeza;
+    # erros de arredondamento ~1e-15 variam entre máquinas e não são reprodutíveis dígito a dígito)
+    df_perm_csv = df_perm.copy()
+    df_perm_csv["diferenca_obs_menos_teo"] = df_perm_csv["diferenca_obs_menos_teo"].map("{:.2e}".format)
+    df_kac_csv = df_kac.copy()
+    for coluna in ("m_jj_sistemas", "um_sobre_pi"):
+        df_kac_csv[coluna] = df_kac_csv[coluna].map("{:.10f}".format)
+    for coluna in ("erro_abs_kac", "max_diff_M_sistemas_Z"):
+        df_kac_csv[coluna] = df_kac_csv[coluna].map("{:.2e}".format)
+    df_perm_csv.to_csv(tab / "e5_permanencia.csv", index=False, float_format="%.6f")
+    df_kac_csv.to_csv(tab / "e5_kac.csv", index=False)
+    # [/IA]
     df_dur.to_csv(tab / "e5_duracoes_nivel4.csv", index=False, float_format="%.6f")
-    df_kac.to_csv(tab / "e5_kac.csv", index=False)
     df_emp.to_csv(tab / "e5_primeira_passagem_empirica.csv", index=False, float_format="%.6f")
     figura_duracoes_nivel4(df_dur, resultados, fig / "e5_duracoes_nivel4.png")
 
