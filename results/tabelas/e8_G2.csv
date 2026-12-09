@@ -1,0 +1,2 @@
+G2,G2_contingencia,diferenca,gl,quantil_95,p_valor,conclusao
+180.108032,180.108032,3.467449e-12,11,19.675138,9.737490e-33,"G² > quantil 0,95: rejeita a homogeneidade entre A e B (5%)"

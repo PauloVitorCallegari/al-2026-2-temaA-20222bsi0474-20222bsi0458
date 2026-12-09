@@ -1,0 +1,10 @@
+verificacao,ok,detalhe,obrigatoria
+Hash SHA-256 de cada arquivo igual ao do manifesto,True,79/79 arquivos conferem,True
+Os 78 municípios e o CSV do IBGE constam no manifesto,True,78 municípios,True
+Semanas registradas + ausentes = semanas esperadas,True,574 semanas esperadas por município,True
+Soma das semanas por nível = semanas observadas,True,44772 semanas observadas no total,True
+Nenhuma transição atravessa lacuna (calendário de markov.py = passo de 7 dias em data_iniSE),True,44694 transições válidas no ES,True
+data_iniSE coerente com o calendário epidemiológico,True,0 linhas inconsistentes,True
+Conferência do Canal 2 (10 semanas por município no site do InfoDengue),True,20/20 preenchidas; 20/20 conferem com a API,False
+Serra elegível (>= 5 semanas por nível e >= 400 transições),True,"níveis [308, 129, 39, 98], 573 transições",False
+Vitória elegível (>= 5 semanas por nível e >= 400 transições),True,"níveis [294, 139, 48, 93], 573 transições",False

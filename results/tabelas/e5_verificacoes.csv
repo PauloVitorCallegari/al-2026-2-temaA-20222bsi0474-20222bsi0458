@@ -1,0 +1,22 @@
+verificacao,ok,detalhe
+Serra: fórmula de Kac (m_jj = 1/π_j) satisfeita até 1e-10,True,máx |m_jj - 1/π_j| = 1.60e-14
+Serra: concordância entre M por sistemas 3×3 e por matriz fundamental Z até 1e-10,True,máx |M_sis - M_Z| = 8.53e-14
+Serra: permanências médias e entradas de M estritamente positivas,True,mín permanência = 3.2500; mín M = 1.8604
+Vitória: fórmula de Kac (m_jj = 1/π_j) satisfeita até 1e-10,True,máx |m_jj - 1/π_j| = 7.11e-15
+Vitória: concordância entre M por sistemas 3×3 e por matriz fundamental Z até 1e-10,True,máx |M_sis - M_Z| = 4.97e-14
+Vitória: permanências médias e entradas de M estritamente positivas,True,mín permanência = 3.0000; mín M = 1.9490
+ES agregado: fórmula de Kac (m_jj = 1/π_j) satisfeita até 1e-10,True,máx |m_jj - 1/π_j| = 2.84e-14
+ES agregado: concordância entre M por sistemas 3×3 e por matriz fundamental Z até 1e-10,True,máx |M_sis - M_Z| = 1.71e-13
+ES agregado: permanências médias e entradas de M estritamente positivas,True,mín permanência = 2.4233; mín M = 1.2918
+Serra m_14: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 7.11e-15
+Serra m_14: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 245
+Serra m_41: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 3.55e-15
+Serra m_41: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 98
+Vitória m_14: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 0.00e+00
+Vitória m_14: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 265
+Vitória m_41: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 3.55e-15
+Vitória m_41: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 93
+ES agregado m_14: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 0.00e+00
+ES agregado m_14: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 30882
+ES agregado m_41: decomposição teórica soma m_ij até 1e-10,True,|restante + após - m_ij| = 1.78e-15
+ES agregado m_41: decomposição empírica reproduz a média empírica de primeira passagem,True,|restante + após - média| = 0.00e+00; n = 5274

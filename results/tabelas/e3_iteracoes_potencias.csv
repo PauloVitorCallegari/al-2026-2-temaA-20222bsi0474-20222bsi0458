@@ -1,0 +1,10 @@
+recorte,ponto_inicial,iteracoes,lambda2_mod,estimativa_teorica,residuo_L1
+serra,e1,204,0.879408,215.02,8.453e-13
+serra,e4,205,0.879408,215.02,7.510e-13
+serra,uniforme,201,0.879408,215.02,8.460e-13
+vitoria,e1,268,0.911264,297.36,8.897e-13
+vitoria,e4,278,0.911264,297.36,8.619e-13
+vitoria,uniforme,262,0.911264,297.36,8.721e-13
+es,e1,203,0.885841,227.95,8.138e-13
+es,e4,216,0.885841,227.95,8.223e-13
+es,uniforme,209,0.885841,227.95,8.658e-13

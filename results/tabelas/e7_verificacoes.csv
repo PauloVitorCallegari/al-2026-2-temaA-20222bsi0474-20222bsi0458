@@ -1,0 +1,9 @@
+verificacao,ok,detalhe
+Serra: P̂_treino (2015–2022) é estocástica (tol. 1e-12),True,mín = 0; máx |linha - 1| = 1.1e-16
+Serra: π_treino > 0 e soma 1 (tol. 1e-12),True,mín π = 0.047622; |soma - 1| = 0.0e+00
+Serra: separação temporal sem vazamento (treino <= 202252 e teste >= 202301),True,treino 201501..202252 (416 trans.); teste 202301..202553
+Serra: todas as previsões (3 métodos × 3 horizontes) somam 1 e são >= 0 (tol. 1e-12),True,máx |soma - 1| = 3.3e-16; mín prob. = 0
+Vitória: P̂_treino (2015–2022) é estocástica (tol. 1e-12),True,mín = 0; máx |linha - 1| = 0.0e+00
+Vitória: π_treino > 0 e soma 1 (tol. 1e-12),True,mín π = 0.083004; |soma - 1| = 0.0e+00
+Vitória: separação temporal sem vazamento (treino <= 202252 e teste >= 202301),True,treino 201501..202252 (416 trans.); teste 202301..202553
+Vitória: todas as previsões (3 métodos × 3 horizontes) somam 1 e são >= 0 (tol. 1e-12),True,máx |soma - 1| = 0.0e+00; mín prob. = 0

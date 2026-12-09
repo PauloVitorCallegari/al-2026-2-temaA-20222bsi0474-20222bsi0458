@@ -1,0 +1,25 @@
+verificacao,ok,detalhe,obrigatoria
+Serra: B1 = 1 (tol. 1e-12),True,max |soma da linha - 1| = 2.2e-16,True
+Serra: t (4 absorvente) = m_i4 da primeira passagem (tol. 1e-10),True,max |t - m_i4| = 7.1e-15,True
+Serra (a): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 1483; erro = 9.9e-11,True
+Serra (a): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 1; ρ(Q) = 0.9817,True
+Serra (b): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 232; erro = 9.5e-11,True
+Serra (b): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 1; ρ(Q) = 0.8959,True
+Serra: variâncias do tempo de absorção >= 0,True,mín Var = 2070.18,True
+Vitória: B1 = 1 (tol. 1e-12),True,max |soma da linha - 1| = 2.2e-16,True
+Vitória: t (4 absorvente) = m_i4 da primeira passagem (tol. 1e-10),True,max |t - m_i4| = 0.0e+00,True
+Vitória (a): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 1886; erro = 9.9e-11,True
+Vitória (a): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 2; ρ(Q) = 0.9854,True
+Vitória (b): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 208; erro = 9.8e-11,True
+Vitória (b): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 1; ρ(Q) = 0.8851,True
+Vitória: variâncias do tempo de absorção >= 0,True,mín Var = 4306.16,True
+ES agregado: B1 = 1 (tol. 1e-12),True,max |soma da linha - 1| = 2.2e-16,True
+ES agregado: t (4 absorvente) = m_i4 da primeira passagem (tol. 1e-10),True,max |t - m_i4| = 2.8e-14,True
+ES agregado (a): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 1999; erro = 9.9e-11,True
+ES agregado (a): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 1; ρ(Q) = 0.9861,True
+ES agregado (b): N pela inversa = soma parcial de Neumann (tol. 1e-10),True,K = 103; erro = 9.2e-11,True
+ES agregado (b): ||Q^m||_inf < 1 para algum m (I - Q invertível),True,m = 1; ρ(Q) = 0.7858,True
+ES agregado: variâncias do tempo de absorção >= 0,True,mín Var = 3880.14,True
+Serra: B dentro do IC 95% da proporção empírica,True,B = 0.361; observado 4/12 = 0.333; IC [0.138; 0.609],False
+Vitória: B dentro do IC 95% da proporção empírica,True,B = 0.298; observado 4/11 = 0.364; IC [0.152; 0.646],False
+ES agregado: B dentro do IC 95% da proporção empírica,True,B = 0.293; observado 208/783 = 0.266; IC [0.236; 0.298],False
