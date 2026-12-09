@@ -84,37 +84,41 @@ python -m src.etapa1   # ... até python -m src.etapa8
 
 ## Mapeamento entre elementos do relatório e arquivos gerados
 
-### Figuras do relatório
+Todas as tabelas e figuras do relatório estão no **Apêndice D** (numeradas D.1, D.2, …) e são citadas nas Seções 3.1 e 4. Todos os arquivos abaixo são regenerados por `python run_all.py`.
+
+### Figuras do relatório (Apêndice D)
 
 | Elemento no relatório | Etapa | Arquivo gerado | Script gerador |
 | --- | :---: | --- | --- |
-| Figura 1 – Sequência semanal dos níveis de alerta em Serra (2015–2025) | 1 | `results/figuras/e1_serie_serra.png` | `src/etapa1.py` |
-| Figura 2 – Mapa de calor município × ano da fração de semanas em nível ≥ 3 no ES | 1 | `results/figuras/e1_mapa_calor_nivel3.png` | `src/etapa1.py` |
-| Figura 3 – Mapas de calor das matrizes de transição (Serra, Vitória e ES) | 2 | `results/figuras/e2_mapa_calor_P.png` | `src/etapa2.py` |
-| Figura 4 – Distribuição estacionária $\pi$ versus frequência empírica de ocupação | 3 | `results/figuras/e3_pi_vs_empirica.png` | `src/etapa3.py` |
-| Figura 5 – Convergência $\|e_i\hat{P}^n - \pi\|_1$ em escala log e reta $C|\lambda_2|^n$ | 4 | `results/figuras/e4_convergencia.png` | `src/etapa4.py` |
-| Figura 6 – Histograma das durações no nível 4 versus distribuição geométrica | 5 | `results/figuras/e5_duracoes_nivel4.png` | `src/etapa5.py` |
-| Figura complementar (Etapa 5) – Curva de sobrevivência do nível 4 em escala log | 5 | `results/figuras/e5_sobrevivencia_nivel4.png` | `src/etapa5.py` |
-| Figura 7 – Convergência da série de Neumann para a matriz fundamental $N$ | 6 | `results/figuras/e6_neumann.png` | `src/etapa6.py` |
-| Figura 8 – Probabilidade de absorção $B$ versus proporção empírica (IC 95%) | 6 | `results/figuras/e6_B_vs_empirico.png` | `src/etapa6.py` |
-| Figura 9 – Probabilidade prevista de nível 4 em $h = 4$ e nível observado em 2024 | 7 | `results/figuras/e7_previsao_2024_h4.png` | `src/etapa7.py` |
-| Figura 10 – Distribuição estacionária $\pi_4$ versus população do Censo 2022 (IBGE) | 8 | `results/figuras/e8_pi4_populacao.png` | `src/etapa8.py` |
+| Figura D.1 – Sequência semanal dos níveis de alerta em Serra (2015–2025) | 1 | `results/figuras/e1_serie_serra.png` | `src/etapa1.py` |
+| Figura D.2 – Mapa de calor município × ano da fração de semanas em nível ≥ 3 no ES | 1 | `results/figuras/e1_mapa_calor_nivel3.png` | `src/etapa1.py` |
+| Figura D.3 – Mapas de calor das matrizes de transição (Serra, Vitória e ES) | 2 | `results/figuras/e2_mapa_calor_P.png` | `src/etapa2.py` |
+| Figura D.4 – Distribuição estacionária $\pi$ versus frequência empírica de ocupação | 3 | `results/figuras/e3_pi_vs_empirica.png` | `src/etapa3.py` |
+| Figura D.5 – Convergência $\|e_i\hat{P}^n - \pi\|_1$ em escala log e reta $C|\lambda_2|^n$ | 4 | `results/figuras/e4_convergencia.png` | `src/etapa4.py` |
+| Figura D.6 – Histograma das durações no nível 4 versus distribuição geométrica | 5 | `results/figuras/e5_duracoes_nivel4.png` | `src/etapa5.py` |
+| Figura D.7 – Probabilidade de absorção $B$ versus proporção empírica (IC 95%) | 6 | `results/figuras/e6_B_vs_empirico.png` | `src/etapa6.py` |
+| Figura D.8 – Convergência da série de Neumann para a matriz fundamental $N$ | 6 | `results/figuras/e6_neumann.png` | `src/etapa6.py` |
+| Figura D.9 – Probabilidade prevista de nível 4 em $h = 4$ e nível observado em 2024 | 7 | `results/figuras/e7_previsao_2024_h4.png` | `src/etapa7.py` |
+| Figura D.10 – Distribuição estacionária $\pi_4$ versus população do Censo 2022 (IBGE) | 8 | `results/figuras/e8_pi4_populacao.png` | `src/etapa8.py` |
+| Figura complementar (não incluída no relatório) – Curva de sobrevivência do nível 4 em escala log | 5 | `results/figuras/e5_sobrevivencia_nivel4.png` | `src/etapa5.py` |
 
-### Tabelas do relatório
+### Tabelas do relatório (Apêndice D)
 
 | Elemento no relatório | Etapa | Arquivo(s) gerado(s) | Script gerador |
 | --- | :---: | --- | --- |
-| Tabela 1 – Conferência das 10 semanas sorteadas (semente 2026) no portal InfoDengue | 1 (Seç. 3.1) | `results/tabelas/e1_canal2_conferencia.csv`, `e1_canal2_sorteio.csv` | `src/etapa1.py` |
-| Tabela 2 – Síntese da auditoria dos dados congelados (Serra, Vitória e ES) | 1 | `results/e1_auditoria.csv`, `results/tabelas/e1_canal3_serra_anual.csv`, `e1_frac_nivel3.csv`, `e1_hashes.csv`, `e1_verificacoes.csv` | `src/etapa1.py` |
-| Tabela 3 – Matrizes de transição $\hat{P}$, erros-padrão e suavização de Laplace | 2 | `results/tabelas/e2_C_*.csv`, `e2_P_*.csv`, `e2_EP_*.csv`, `e2_P_laplace_*.csv`, `e2_pi.csv`, `e2_assimetria.csv`, `e2_zeros.csv`, `e2_verificacoes.csv` | `src/etapa2.py` |
-| Tabela 4 – Distribuição estacionária $\pi$, empírica, iterações e primitividade | 3 | `results/tabelas/e3_pi_metodos.csv`, `e3_iteracoes_potencias.csv`, `e3_primitividade.csv`, `e3_pi_vs_empirica.csv`, `e3_verificacoes.csv` | `src/etapa3.py` |
-| Tabela 5 – Espectro, $|\lambda_2|$, meia-vida, $\kappa_1(V)$ e discrepância em $\hat{P}^{52}$ | 4 | `results/tabelas/e4_espectro.csv`, `e4_resumo.csv`, `e4_P52_*.csv`, `e4_curvas_convergencia.csv`, `e4_verificacoes.csv` | `src/etapa4.py` |
-| Tabela 6 – Permanência média teórica e corridas completas observadas | 5 | `results/tabelas/e5_permanencia.csv`, `e5_duracoes_nivel4.csv`, `e5_duracao_1.csv` | `src/etapa5.py` |
-| Tabela 7 – Matrizes de tempos médios de primeira passagem e retorno $M$ | 5 | `results/tabelas/e5_M_serra.csv`, `e5_M_vitoria.csv`, `e5_M_es.csv`, `e5_kac.csv` | `src/etapa5.py` |
-| Tabela 8 – Tempos teóricos ($m_{14}, m_{41}$) e empíricos (com `n_censuradas` e diagnósticos) | 5 | `results/tabelas/e5_primeira_passagem_empirica.csv`, `e5_decomposicao_passagem.csv`, `e5_bootstrap_passagem.csv`, `e5_verificacoes.csv` | `src/etapa5.py` |
-| Tabela 9 – Cadeia absorvente: tempos até absorção, $B$, episódios e Neumann | 6 | `results/tabelas/e6_N_*.csv`, `e6_absorcao_nivel4.csv`, `e6_B.csv`, `e6_episodios.csv`, `e6_neumann.csv`, `e6_verificacoes.csv` | `src/etapa6.py` |
-| Tabela 10 – Desempenho preditivo fora da amostra (2023–2025) por horizonte e método | 7 | `results/tabelas/e7_previsao.csv`, `e7_P_treino_*.csv`, `e7_pi_treino.csv`, `e7_serie_2024_h4.csv`, `e7_verificacoes.csv` | `src/etapa7.py` |
-| Tabela 11 – Testes de sazonalidade ($G^2$), comparação BIC e dez maiores $\pi_4$ no ES | 8 | `results/tabelas/e8_C_*.csv`, `e8_P_*.csv`, `e8_A_anual_es.csv`, `e8_G2.csv`, `e8_gl_linhas.csv`, `e8_pi_anual.csv`, `e8_ordem_bic.csv`, `e8_pares_nao_observados.csv`, `e8_pi16_serra.csv`, `e8_municipios.csv`, `e8_top10_pi4.csv`, `e8_verificacoes.csv` | `src/etapa8.py` |
+| Tabela D.1 – Conferência das 10 semanas sorteadas (semente 2026) no portal InfoDengue | 1 (Seç. 3.1) | `results/tabelas/e1_canal2_conferencia.csv`, `e1_canal2_sorteio.csv` | `src/etapa1.py` |
+| Tabela D.2 – Síntese da auditoria dos dados congelados (Serra, Vitória e ES) | 1 | `results/e1_auditoria.csv`, `results/tabelas/e1_canal3_serra_anual.csv`, `e1_frac_nivel3.csv`, `e1_hashes.csv`, `e1_verificacoes.csv` | `src/etapa1.py` |
+| Tabela D.3 – Matrizes de transição $\hat{P}$ e erros-padrão (Serra, Vitória e ES) | 2 | `results/tabelas/e2_C_*.csv`, `e2_P_*.csv`, `e2_EP_*.csv`, `e2_P_laplace_*.csv`, `e2_pi.csv`, `e2_assimetria.csv`, `e2_zeros.csv`, `e2_verificacoes.csv` | `src/etapa2.py` |
+| Tabela D.4 – Distribuição estacionária $\pi$, empírica, iterações e primitividade | 3 | `results/tabelas/e3_pi_metodos.csv`, `e3_iteracoes_potencias.csv`, `e3_primitividade.csv`, `e3_pi_vs_empirica.csv`, `e3_verificacoes.csv` | `src/etapa3.py` |
+| Tabela D.5 – Espectro, $|\lambda_2|$, meia-vida, $\kappa_1(V)$ e discrepância em $\hat{P}^{52}$ | 4 | `results/tabelas/e4_espectro.csv`, `e4_resumo.csv`, `e4_P52_*.csv`, `e4_curvas_convergencia.csv`, `e4_verificacoes.csv` | `src/etapa4.py` |
+| Tabela D.6 – Permanência média teórica e corridas completas observadas | 5 | `results/tabelas/e5_permanencia.csv`, `e5_duracoes_nivel4.csv`, `e5_duracao_1.csv` | `src/etapa5.py` |
+| Tabela D.7 – Matrizes de tempos médios de primeira passagem e retorno $M$ | 5 | `results/tabelas/e5_M_serra.csv`, `e5_M_vitoria.csv`, `e5_M_es.csv`, `e5_kac.csv` | `src/etapa5.py` |
+| Tabela D.8 – Tempos teóricos ($m_{14}, m_{41}$) e empíricos de primeira passagem | 5 | `results/tabelas/e5_primeira_passagem_empirica.csv`, `e5_decomposicao_passagem.csv`, `e5_bootstrap_passagem.csv`, `e5_verificacoes.csv` | `src/etapa5.py` |
+| Tabela D.9 – Cadeia absorvente: tempos até absorção, $B$ e episódios observados | 6 | `results/tabelas/e6_N_*.csv`, `e6_absorcao_nivel4.csv`, `e6_B.csv`, `e6_episodios.csv`, `e6_neumann.csv`, `e6_verificacoes.csv` | `src/etapa6.py` |
+| Tabela D.10 – Desempenho preditivo fora da amostra (2023–2025) por horizonte e método | 7 | `results/tabelas/e7_previsao.csv`, `e7_P_treino_*.csv`, `e7_pi_treino.csv`, `e7_serie_2024_h4.csv`, `e7_verificacoes.csv` | `src/etapa7.py` |
+| Tabela D.11 – Matrizes de transição do ES por semestre ($\hat{P}_A$ e $\hat{P}_B$) e teste $G^2$ | 8 | `results/tabelas/e8_C_A_es.csv`, `e8_C_B_es.csv`, `e8_P_A_es.csv`, `e8_P_B_es.csv`, `e8_gl_linhas.csv`, `e8_G2.csv`, `e8_A_anual_es.csv`, `e8_pi_anual.csv`, `e8_verificacoes.csv` | `src/etapa8.py` |
+| Tabela D.12 – Comparação entre as cadeias de 1ª e 2ª ordem para Serra (BIC) | 8 | `results/tabelas/e8_ordem_bic.csv`, `e8_pi16_serra.csv`, `e8_pares_nao_observados.csv` | `src/etapa8.py` |
+| Tabela D.13 – Os dez municípios elegíveis com maior $\pi_4$ | 8 | `results/tabelas/e8_top10_pi4.csv`, `e8_municipios.csv` | `src/etapa8.py` |
 
 ## Uso de Inteligência Artificial
 
